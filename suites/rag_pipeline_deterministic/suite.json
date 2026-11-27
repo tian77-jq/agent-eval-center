@@ -1,0 +1,73 @@
+{
+  "id": "rag_pipeline_deterministic",
+  "version": "1.0.0",
+  "kind": "capability",
+  "description": "RAG 知识问答（AI-Knowledge-Base2）确定性层判据：查询路由（fast/reasoner）、检索与重排的排序与条数、证据与告警、空证据降级、以及「LLM 替身零外部调用」。金标来自对被测 KnowledgeIntelligenceEngine.run 的真实调用实测，属集成单元测试，不覆盖生成文本质量。",
+  "meta": {
+    "origin": "D:\\AI-Knowledge-Base2\\core\\knowledge_engine.py::KnowledgeIntelligenceEngine.run（检索→重排→生成）",
+    "origin_kind": "RAG 知识问答系统",
+    "gold_source": "对被测管线的真实调用实测，逐条登记；非人工独立标注",
+    "denominator": "固定 12 例，不剔除",
+    "caliber_note": "pass_rate 表示 adapter 是否正确跨进程调用被测管线并符合确定性预期，不代表回答准确性或生成质量。LLM 为确定性替身（actual_call=False）。",
+    "boundary": [
+      "生成质量不在覆盖范围：LLM 是实现 ModelResponse 契约的替身，回答文本固定为 [STUB-LLM]。",
+      "可复现性边界（实测）：retrieval.managed_hybrid.hash_vector 使用 Python 内置 hash()，受进程级 hash 盐影响，同一输入跨进程 rerank 分值会漂移（实测 0.0493→0.0213）；排序与 top_source 稳定。故本套件不断言分值。",
+      "检索有最低分过滤（实测「岩画」查询只保留 2 条），条数可能随分值漂移；易漂移用例只断言 top_source。",
+      "低相关查询不会触发告警（实测无关 query 仍返回 3 条候选、warnings=0），这是被测系统的真实行为，如实记录为边界，不当作缺陷修复。",
+      "证据 fixture 为固定离线文本，非真实检索结果。"
+    ]
+  },
+  "scoring": {
+    "checks": [
+      {"name": "top_source_match", "type": "equals", "path": "resp.raw.top_source", "expect": "expect.top_source", "skip_if_missing": true},
+      {"name": "n_reranked_match", "type": "equals", "path": "resp.raw.n_reranked", "expect": "expect.n_reranked", "skip_if_missing": true},
+      {"name": "n_retrieved_match", "type": "equals", "path": "resp.raw.n_retrieved", "expect": "expect.n_retrieved", "skip_if_missing": true},
+      {"name": "n_retrieved_max", "type": "lte", "path": "resp.raw.n_retrieved", "expect": "expect.n_retrieved_max", "skip_if_missing": true},
+      {"name": "model_role_match", "type": "equals", "path": "resp.raw.model_role", "expect": "expect.model_role", "skip_if_missing": true},
+      {"name": "warnings_min", "type": "gte", "path": "resp.raw.warnings_n", "expect": "expect.warnings_min", "skip_if_missing": true},
+      {"name": "evidence_min", "type": "gte", "path": "resp.raw.evidence_n", "expect": "expect.evidence_min", "skip_if_missing": true},
+      {"name": "answer_is_stub", "type": "equals", "path": "resp.raw.answer_is_stub", "expect": true},
+      {"name": "no_external_api", "type": "equals", "path": "resp.raw.api_calls", "expect": 0},
+      {"name": "scores_sorted_desc", "type": "equals", "path": "resp.raw.scores_sorted_desc", "expect": true}
+    ],
+    "primary_metric": "pass_rate"
+  },
+  "cases": [
+    {"id": "G01", "input": "西夏陵在哪个城市", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 3},
+     "expect": {"top_source": "doc_ningxia_xixia", "n_reranked": 3, "model_role": "fast", "evidence_min": 1},
+     "tags": ["retrieval", "zh", "top1"]},
+    {"id": "G02", "input": "水泥销售合同付款节点怎么写", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 3},
+     "expect": {"top_source": "doc_cement_contract", "model_role": "fast"},
+     "tags": ["retrieval", "zh", "domain_switch", "top1"]},
+    {"id": "G03", "input": "贺兰山岩画分布在哪", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 3},
+     "expect": {"top_source": "doc_ningxia_rock"},
+     "tags": ["retrieval", "zh", "top1", "count_unstable"]},
+    {"id": "G04", "input": "西夏陵在哪个城市", "meta": {"fixture": "empty", "task": "qa", "top_k": 3},
+     "expect": {"n_retrieved": 0, "n_reranked": 0, "warnings_min": 1, "model_role": "fast"},
+     "tags": ["empty_evidence", "degradation"]},
+    {"id": "G05", "input": "design an experiment to compare reasoning allocation strategies", "meta": {"fixture": "ningxia3", "task": "research", "top_k": 2},
+     "expect": {"model_role": "reasoner", "n_reranked": 2},
+     "tags": ["routing", "reasoner", "en"]},
+    {"id": "G06", "input": "西夏陵在哪个城市", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 1},
+     "expect": {"n_reranked": 1, "top_source": "doc_ningxia_xixia"},
+     "tags": ["top_k", "cap"]},
+    {"id": "G07", "input": "西夏陵在哪个城市", "meta": {"fixture": "single", "task": "qa", "top_k": 3},
+     "expect": {"n_retrieved": 1, "n_reranked": 1, "top_source": "doc_only"},
+     "tags": ["single_doc"]},
+    {"id": "G08", "input": "量子纠缠退相干时间如何测量", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 3},
+     "expect": {"n_retrieved_max": 3},
+     "tags": ["low_relevance", "boundary", "no_warning"]},
+    {"id": "G09", "input": "请评估并比较三种推理分配策略的架构优劣，给出优化建议与实验设计", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 3},
+     "expect": {"model_role": "reasoner"},
+     "tags": ["routing", "reasoner", "zh", "complex_query"]},
+    {"id": "G10", "input": "西夏陵在哪个城市", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 3},
+     "expect": {"top_source": "doc_ningxia_xixia"},
+     "tags": ["repeatability", "ordering"]},
+    {"id": "G11", "input": "design an experiment", "meta": {"fixture": "empty", "task": "research", "top_k": 3},
+     "expect": {"n_retrieved": 0, "warnings_min": 1, "model_role": "reasoner"},
+     "tags": ["empty_evidence", "reasoner", "degradation"]},
+    {"id": "G12", "input": "西夏陵在哪个城市", "meta": {"fixture": "ningxia3", "task": "qa", "top_k": 5},
+     "expect": {"n_reranked": 3, "top_source": "doc_ningxia_xixia"},
+     "tags": ["top_k", "overflow"]}
+  ]
+}

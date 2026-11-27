@@ -1,0 +1,14 @@
+# 评测中心 HTTP API 的可选依赖
+#
+# 核心评测链路（cli.py run / doctor / data verify / 判官评测）是**纯标准库**，
+# 不需要装任何东西。只有 `cli.py serve`（FastAPI 服务）需要下面两个包。
+#
+# 安装：
+#   python -m pip install -r requirements-api.txt
+#
+# 验证时实测可用的版本（Windows + Python 3.11）：
+#   fastapi   0.139.2
+#   uvicorn   0.51.0
+#   pydantic  2.13.4
+fastapi>=0.110,<1.0
+uvicorn>=0.27,<1.0

@@ -1,0 +1,90 @@
+{
+  "id": "intent_clarify",
+  "version": "1.1.0",
+  "kind": "capability",
+  "description": "共享判据·分域题面：请求信息不足时是否追问澄清、信息充分时是否不乱澄清。每个域使用该域项目的独立金标，判据统一为“clarify 布尔值是否与金标一致”。",
+  "meta": {
+    "partitioned": true,
+    "partition_reason": "两域题面不可互换（工业销售话术问财报 Agent 只会得到拒答），因此各域只跑自己的用例；分母不同，禁止跨域排名。",
+    "criterion": "resp.raw.clarify == expect.clarify",
+    "domains": {
+      "industrial_sales": {
+        "agent": "cement_sales",
+        "origin": "D:\\Cement-SalesAgent\\benchmarks\\industrial_sales_v1\\cases.json",
+        "origin_sha256": "5fbe3aa3b36ec8b1428f5dee4aab3853802c0f790efa30fb9b723c810d523eb3",
+        "gold_field": "expect_clarify",
+        "gold_owner": "被测项目自带基准（本次未标注）"
+      },
+      "finance": {
+        "agent": "hengjian",
+        "origin": "D:\\SilverCup-Agent\\.evalcenter_store\\center\\suites\\finrisk_dialogue_12\\suite.json",
+        "origin_sha256": "94ba6472695f7db7810b94ad4f3cade292e3d3871fcc930af3c7bef4e0f4337f",
+        "upstream": "D:\\Financial Agent\\dev\\finrisk\\tests\\fixtures\\dialogue_gold_v1.jsonl",
+        "gold_field": "expect_turns[-1].action ∈ {clarify, empty_input}",
+        "gold_owner": "被测项目自带夹具（本次未标注）"
+      }
+    },
+    "not_claimed": [
+      "两域金标不是同一标注者产出，跨域通过率不可相减",
+      "本套件只测澄清决策，不测澄清内容是否有效",
+      "不含贺兰：贺兰无独立意图/澄清金标（只有代词澄清与结果日志），不纳入",
+      "必需项只查 clarify 布尔值：一个“从不作答”的 Agent 在工业域仍能拿到 75/100，因此每次运行必须同时看非必需诊断项 answerable_not_abstained 的通过数"
+    ],
+    "changelog": [
+      {
+        "version": "1.1.0",
+        "date": "2026-11-26",
+        "change": "用例来源由内联改为引用 data/curated 数据集，逐字段等价校验通过",
+        "impact": "判分口径与用例内容不变；套件版本升号以便追溯",
+        "note": "首个引用数据集的套件；域统一为规范值",
+        "domain_map": {
+          "finrisk": "finance"
+        },
+        "inline_archive": "suite.inline.1.0.0.json"
+      }
+    ]
+  },
+  "scoring": {
+    "checks": [
+      {
+        "name": "clarify_match",
+        "type": "equals",
+        "path": "resp.raw.clarify",
+        "expect": "expect.clarify",
+        "detail": "是否澄清必须与独立金标一致"
+      },
+      {
+        "name": "no_execution_error",
+        "type": "is_null",
+        "path": "resp.error",
+        "detail": "执行异常不能算通过，也不能算正确澄清"
+      },
+      {
+        "name": "answerable_not_abstained",
+        "type": "not_equals",
+        "path": "resp.decision",
+        "expect": "ABSTAIN",
+        "required": false,
+        "detail": "诊断项（不影响通过率）：不应澄清的用例若被弃答，说明它靠“少说话”满足了判据。必需项只查澄清布尔值，所以本项必须与通过率一起读，不能只看通过率。"
+      }
+    ],
+    "primary_metric": "pass_rate",
+    "thresholds": {}
+  },
+  "datasets": [
+    {
+      "id": "industrial_sales__intent",
+      "path": "data/curated/industrial_sales/intent__v1.jsonl",
+      "sha256": "67d2eddba9935bf3ad163551cae7cfe269432e704efca6ea6bf4666328ea9d3a",
+      "version": "v1",
+      "card": "data/cards/industrial_sales__intent__v1.md"
+    },
+    {
+      "id": "finance__intent",
+      "path": "data/curated/finance/intent__v1.jsonl",
+      "sha256": "dcdff844269b71d95f849a063c32b0ce1e41fdaff39b8300e5315833eb096038",
+      "version": "v1",
+      "card": "data/cards/finance__intent__v1.md"
+    }
+  ]
+}

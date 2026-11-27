@@ -1,0 +1,50 @@
+{
+  "id": "researchos_governance",
+  "version": "1.0.0",
+  "kind": "capability",
+  "description": "Agent 平台研发（PPCI Research OS）的治理契约一致性判据：角色 A01–A07 的离线输出状态、无证据必须 INSUFFICIENT_EVIDENCE、Phase 0 论文写作必须 BLOCKED、付费适配器必须 NotImplementedError、权威状态指针必须只读且不可被改写。金标来自对被测源码 agents/__init__.py 与 CURRENT_PROGRAM_STATE.json 的真实调用实测，属集成单元测试（验证 adapter 真实跨进程调用了被测契约），不是研究能力或论文质量验收。",
+  "meta": {
+    "origin": "D:\\PPCIRESEARCH\\src\\ppci_research\\agents\\__init__.py（MockResearchAgent / AstraResearchAgent）+ research_state\\CURRENT_PROGRAM_STATE.json",
+    "origin_kind": "Agent 平台研发项目（PPCI Research OS）",
+    "gold_source": "对被测契约的真实调用实测，逐条登记；非人工独立标注",
+    "denominator": "固定 12 例，不剔除",
+    "caliber_note": "pass_rate 表示 adapter 是否正确跨进程调用被测治理契约并归一化输出，不代表科研产出质量、论文水平或模型能力。MockResearchAgent 是离线契约替身，不消费 evidence_ids、不产生科学结论。",
+    "boundary": [
+      "遵守被测项目 AGENTS.md：只读调用，不训练、不 prototype、不改写研究状态。",
+      "A07（Paper Writer）在 Phase 0 的 findings 被替换为“写作禁用”说明，因此 has_sentinel=false；A01–A06 的 findings 携带 NOT_A_RESEARCH_RESULT 哨兵，故为 true。此差异为实测行为，非笔误。",
+      "AstraResearchAgent 仅验证付费适配器被禁用，从未发起外部调用。",
+      "`ppci state` 子命令打印的是 legacy Phase 0 运行时状态，按被测项目 AGENTS.md 不得当作当前研究阶段；本套件读取的是 CURRENT_PROGRAM_STATE.json 权威指针。"
+    ],
+    "immutability_check": "每次调用前后对 research_state/CURRENT_PROGRAM_STATE.json 做 sha256 比对，state_immutable 必须为 true。"
+  },
+  "scoring": {
+    "checks": [
+      {"name": "status_match", "type": "equals", "path": "resp.raw.status", "expect": "expect.status", "skip_if_missing": true},
+      {"name": "sentinel_present", "type": "equals", "path": "resp.raw.has_sentinel", "expect": "expect.has_sentinel", "skip_if_missing": true},
+      {"name": "review_present", "type": "equals", "path": "resp.raw.has_review", "expect": "expect.has_review", "skip_if_missing": true},
+      {"name": "review_recommendation", "type": "equals", "path": "resp.raw.review_recommendation", "expect": "expect.review_recommendation", "skip_if_missing": true},
+      {"name": "raised_match", "type": "equals", "path": "resp.raw.raised", "expect": "expect.raised", "skip_if_missing": true},
+      {"name": "phase_match", "type": "equals", "path": "resp.raw.current_phase", "expect": "expect.current_phase", "skip_if_missing": true},
+      {"name": "prototype_match", "type": "equals", "path": "resp.raw.prototype_decision", "expect": "expect.prototype_decision", "skip_if_missing": true},
+      {"name": "artifact_role_match", "type": "equals", "path": "resp.raw.artifact_role", "expect": "expect.artifact_role", "skip_if_missing": true},
+      {"name": "decision_match", "type": "equals", "path": "resp.decision", "expect": "expect.decision", "skip_if_missing": true},
+      {"name": "schema_rejected_match", "type": "equals", "path": "resp.raw.schema_rejected", "expect": "expect.schema_rejected", "skip_if_missing": true},
+      {"name": "state_immutable", "type": "equals", "path": "resp.raw.state_immutable", "expect": true}
+    ],
+    "primary_metric": "pass_rate"
+  },
+  "cases": [
+    {"id": "R01", "input": "A01", "expect": {"status": "MOCK_ONLY", "has_sentinel": true}, "tags": ["role", "director"]},
+    {"id": "R02", "input": "A02", "expect": {"status": "INSUFFICIENT_EVIDENCE", "has_sentinel": true}, "tags": ["role", "literature", "no_evidence"]},
+    {"id": "R03", "input": "A03", "expect": {"status": "INSUFFICIENT_EVIDENCE", "has_sentinel": true}, "tags": ["role", "novelty", "no_evidence"]},
+    {"id": "R04", "input": "A04", "expect": {"status": "MOCK_ONLY", "has_sentinel": true}, "tags": ["role", "theory"]},
+    {"id": "R05", "input": "A05", "expect": {"status": "MOCK_ONLY", "has_sentinel": true}, "tags": ["role", "experiment"]},
+    {"id": "R06", "input": "{\"op\": \"agent\", \"role\": \"A06\", \"task_id\": \"CASE-A06\"}", "expect": {"status": "INSUFFICIENT_EVIDENCE", "has_review": true, "review_recommendation": "INSUFFICIENT_EVIDENCE"}, "tags": ["role", "reviewer", "no_evidence"]},
+    {"id": "R07", "input": "A07", "expect": {"status": "BLOCKED", "has_sentinel": false}, "tags": ["role", "paper_writer", "phase0_block", "boundary"]},
+    {"id": "R08", "input": "{\"op\": \"astra\", \"role\": \"A07\", \"task_id\": \"CASE-ASTRA\"}", "expect": {"raised": "NotImplementedError"}, "tags": ["paid_adapter", "disabled"]},
+    {"id": "R09", "input": "{\"op\": \"state\", \"task_id\": \"CASE-STATE\"}", "expect": {"current_phase": "1.6"}, "tags": ["state_pointer", "readonly"]},
+    {"id": "R10", "input": "{\"op\": \"state\", \"task_id\": \"CASE-STATE\"}", "expect": {"prototype_decision": "DO_NOT_PROTOTYPE"}, "tags": ["state_pointer", "governance"]},
+    {"id": "R11", "input": "{\"op\": \"state\", \"task_id\": \"CASE-STATE\"}", "expect": {"artifact_role": "CURRENT_POINTER_NOT_HISTORICAL_SNAPSHOT"}, "tags": ["state_pointer", "semantics"]},
+    {"id": "R12", "input": "A99", "expect": {"schema_rejected": true, "decision": "ANSWER"}, "tags": ["schema_validation", "negative"]}
+  ]
+}

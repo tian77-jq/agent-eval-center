@@ -1,0 +1,228 @@
+{
+  "id": "finrisk_memory_12",
+  "version": "1.0.0",
+  "kind": "memory",
+  "description": "跨任务记忆召回：12 条查询，语料 13 条（含任务级与全局级）。单例通过 = 期望条目命中 top3 且召回结果无跨任务串味（串味是越权读取，算缺陷）。",
+  "meta": {
+    "origin": "D:\\Financial Agent\\dev\\finrisk\\tests\\fixtures\\memory_gold_v1.jsonl",
+    "origin_sha256": "de42464d73c73f14dc172e9926f59c52588febf3efd37bdd6432aa0f04d5b458",
+    "imported_at": "2026-11-25T12:06:47",
+    "expand": true,
+    "native_judge": "tools/eval_memory_recall.py::run（rank<=3 且 leaks==0）",
+    "decomposition_note": "上游是聚合指标（recall@1/@3/MRR/串味条数）；本套件把它拆成逐条通过/不通过，判据本身未改：rank<=3 且该查询的命中里没有别的任务的条目。",
+    "labeling": "自建小语料 + 实现者标注查询，存在作者偏差，指标不可外推到真实用户流量",
+    "boundary": "词法+简称扩展召回；零共享字符的改写召回不到。开/关扩展两臂必须同时报，单臂数字不足以说明扩展是否真的有用"
+  },
+  "scoring": {
+    "checks": [
+      {
+        "name": "recall_hit_at_3_no_leak",
+        "type": "truthy",
+        "path": "resp.native_pass",
+        "detail": "期望条目进 top3，且无跨任务串味"
+      },
+      {
+        "name": "no_execution_error",
+        "type": "is_null",
+        "path": "resp.error"
+      }
+    ],
+    "primary_metric": "pass_rate",
+    "thresholds": {},
+    "native_verdict": true
+  },
+  "cases": [
+    {
+      "id": "M-01",
+      "input": "营收多少",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "营收多少",
+        "task_id": "T1",
+        "expect_label": "T1-REV",
+        "split": "alias",
+        "note": "简称→全称",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-02",
+      "input": "归母净利",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "归母净利",
+        "task_id": "T1",
+        "expect_label": "T1-NP",
+        "split": "alias",
+        "note": "简称→全称，且与净利润区分",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-03",
+      "input": "不良率",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "不良率",
+        "task_id": "T1",
+        "expect_label": "T1-NPL",
+        "split": "alias",
+        "note": "简称→全称",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-04",
+      "input": "拨备覆盖情况",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "拨备覆盖情况",
+        "task_id": "T1",
+        "expect_label": "T1-COVER",
+        "split": "alias",
+        "note": "截断式简称",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-05",
+      "input": "净息差",
+      "expect": {},
+      "tags": [
+        "exact"
+      ],
+      "meta": {
+        "query": "净息差",
+        "task_id": "T1",
+        "expect_label": "T1-NIM",
+        "split": "exact",
+        "note": "原词命中",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-06",
+      "input": "经营活动现金流",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "经营活动现金流",
+        "task_id": "T1",
+        "expect_label": "T1-OCF",
+        "split": "alias",
+        "note": "简称→全称",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-07",
+      "input": "每股收益",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "每股收益",
+        "task_id": "T2",
+        "expect_label": "T2-EPS",
+        "split": "alias",
+        "note": "简称→基本每股收益",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-08",
+      "input": "招行的收入",
+      "expect": {},
+      "tags": [
+        "alias"
+      ],
+      "meta": {
+        "query": "招行的收入",
+        "task_id": "T2",
+        "expect_label": "T2-REV",
+        "split": "alias",
+        "note": "主体+简称",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-09",
+      "input": "合并报表口径",
+      "expect": {},
+      "tags": [
+        "exact"
+      ],
+      "meta": {
+        "query": "合并报表口径",
+        "task_id": "T3",
+        "expect_label": "T3-POLICY",
+        "split": "exact",
+        "note": "政策条目",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-10",
+      "input": "金额单位",
+      "expect": {},
+      "tags": [
+        "global"
+      ],
+      "meta": {
+        "query": "金额单位",
+        "task_id": "T3",
+        "expect_label": "G-UNIT",
+        "split": "global",
+        "note": "全局条目对任意任务可见",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-11",
+      "input": "收入",
+      "expect": {},
+      "tags": [
+        "isolation"
+      ],
+      "meta": {
+        "query": "收入",
+        "task_id": "T1",
+        "expect_label": "T1-REV",
+        "split": "isolation",
+        "note": "同名指标跨任务不得串味",
+        "expand": true
+      }
+    },
+    {
+      "id": "M-12",
+      "input": "报告期末",
+      "expect": {},
+      "tags": [
+        "global"
+      ],
+      "meta": {
+        "query": "报告期末",
+        "task_id": "T2",
+        "expect_label": "G-PERIOD",
+        "split": "global",
+        "note": "全局期间口径",
+        "expand": true
+      }
+    }
+  ]
+}

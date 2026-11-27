@@ -1,0 +1,20 @@
+# 构建上下文裁剪：不把运行产物、模型适配器、缓存打进镜像
+# 注意：
+#   - data/ 保留（金标数据集仅 3.5M，是套件运行必需资产）
+#   - api/ 必须保留（HTTP API 层）
+#   - web/dashboard_data.json 不打包，运行时由 bind mount 的 web/ 卷提供，
+#     或由 POST /api/overview/refresh 现算；镜像内不带陈旧快照。
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.venv-*/
+_resume_work/
+out/
+runs/
+reports/
+web/dashboard_data.json
+*.log
+.env
+.git/
+.gitignore

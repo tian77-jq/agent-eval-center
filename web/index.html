@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 评测平台中心</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb;
+    --blue:#2563eb; --green:#15803d; --red:#b91c1c; --amber:#b45309; --violet:#7c3aed;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px}
+  header{background:#111827;color:#fff;padding:18px 26px}
+  header h1{margin:0;font-size:19px;font-weight:600}
+  header p{margin:6px 0 0;color:#9ca3af;font-size:12px}
+  .wrap{max-width:1180px;margin:20px auto;padding:0 18px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+  button,input[type=file]{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .hint{color:var(--muted);font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:14px;font-weight:600}
+  .kpi{font-size:26px;font-weight:700;line-height:1.1}
+  .kpi small{font-size:12px;font-weight:400;color:var(--muted)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;margin-left:6px}
+  .tag.ok{background:#dcfce7;color:var(--green)} .tag.no{background:#fee2e2;color:var(--red)}
+  .tag.warn{background:#fef3c7;color:var(--amber)} .tag.info{background:#ede9fe;color:var(--violet)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;background:#fafafa}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .section h2{margin:0 0 4px;font-size:15px}
+  .section .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .src{color:#93c5fd;font-size:11px;word-break:break-all}
+  .bar{height:6px;background:#eef2ff;border-radius:3px;margin-top:6px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--blue)}
+  .na{color:var(--muted);font-style:italic}
+  #status{font-size:12px;color:var(--muted);margin-left:auto}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent 评测平台中心</h1>
+  <p>所有数字来自 <code>reports/*.json</code> / <code>runs/*/result.json</code> / <code>data/registry.json</code>，每条带出处。无金标的指标显示"不可计算"，不伪造。本页只读，不直接执行任何跑批命令。</p>
+</header>
+<div class="wrap">
+  <div class="toolbar">
+    <button onclick="load()">重新载入数据</button>
+    <button class="ghost" onclick="document.getElementById('file').click()">或选择 JSON 文件</button>
+    <input type="file" id="file" accept="application/json" style="display:none" onchange="onFile(event)">
+    <span id="status">就绪</span>
+  </div>
+
+  <div class="grid" id="kpis"></div>
+
+  <div class="section">
+    <h2>Agent 接入矩阵 <span class="tag info">真实 health 检查</span></h2>
+    <div class="sub">接入 = 有真实 adapter.py 且 health=OK；"未接入"的 Agent 不在此列，不伪造整合。</div>
+    <table id="t-adapters"></table>
+  </div>
+
+  <div class="section">
+    <h2>套件清单 <span class="tag info">10 套</span></h2>
+    <div class="sub">cases 数含数据集引用展开；医疗/文旅为本期新增的集成判据套件。</div>
+    <table id="t-suites"></table>
+  </div>
+
+  <div class="section">
+    <h2>判官成绩单 <span class="tag info">真实分数</span></h2>
+    <div class="sub">安全判官已转正；意图判官 0.80 卡在严格门槛 acc&gt;0.80，未转正（影子模式）。</div>
+    <table id="t-judges"></table>
+  </div>
+
+  <div class="section">
+    <h2>验收门禁 <span class="tag warn">事前写定，不事后改</span></h2>
+    <div class="sub">gate 来自各评估报告的 gate 字段；passed=false 即未通过，不四舍五入绕过。</div>
+    <table id="t-gates"></table>
+  </div>
+
+  <div class="section">
+    <h2>本地判官 token 计量 <span class="tag info">真实 tokenizer 计数</span></h2>
+    <div class="sub">单 token 分类，tokens_out=1 条；prompt_tokens 含 chat 模板，非估算。</div>
+    <table id="t-usage"></table>
+  </div>
+
+  <div class="section">
+    <h2>运行历史（最近 50 次）<span class="tag info">trace_id 可串联</span></h2>
+    <div class="sub">pass_rate 用 Wilson 95% CI；error_count&gt;0 不能当通过。</div>
+    <table id="t-runs"></table>
+  </div>
+
+  <div class="section">
+    <h2>影子日志 <span class="tag warn">不参与判分</span></h2>
+    <div class="sub">每条 affects_score=false；无金标，不可计算建议准确率。只统计标签分布与 trace。</div>
+    <table id="t-shadow"></table>
+  </div>
+
+  <div class="section">
+    <h2>数据中心资产</h2>
+    <div class="sub">只列事实（条数/域/任务/卡片），质量判断看 data/cards/。</div>
+    <table id="t-data"></table>
+  </div>
+
+  <div class="section">
+    <h2>跑批命令生成器 <span class="tag warn">只生成命令，不执行</span></h2>
+    <div class="sub">选择套件与适配器生成可复制命令；本页不执行任何命令，实际跑批请用终端。</div>
+    <div class="toolbar" style="margin:8px 0">
+      <select id="sel-suite" onchange="genCmd()"></select>
+      <select id="sel-adapter" onchange="genCmd()"></select>
+    </div>
+    <div class="card" style="background:#0f172a;color:#e2e8f0;font-family:Consolas,monospace;font-size:12.5px" id="cmd-box">—</div>
+    <div class="card" style="background:#0f172a;color:#94a3b8;font-family:Consolas,monospace;font-size:12.5px;margin-top:8px;white-space:pre-wrap" id="api-box">—</div>
+  </div>
+
+  <div class="section">
+    <h2>不可计算的指标 <span class="tag no">如实标注</span></h2>
+    <div class="sub">这些不是"忘了做"，是口径上当前算不出或需立项，明确列出避免误读。</div>
+    <table id="t-na"></table>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'—':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pct = v => (v==null?'—':(typeof v==='number' ? (v*100).toFixed(2)+'%' : esc(v)));
+const num = v => (v==null?'—':esc(v));
+
+function render(d){
+  $('status').textContent = '数据生成于 '+d.generated_at;
+  // KPI
+  const g=d.gates||{}, judges=d.judges||{};
+  const safety=judges.center_safety_cascade||{}, intent=judges.intent_tuned||{};
+  const kpis=[
+    ['数据集', d.datasets.length, '条 / '+d.datasets.reduce((s,x)=>s+(x.n||0),0)],
+    ['模型资产', d.models.length, 'judge / candidate / under_test'],
+    ['已接入Agent', (d.adapters||[]).length, 'health=OK 的真实 adapter'],
+    ['套件', (d.suites||[]).length, '可跑批套件'],
+    ['安全判官(级联)', pct(safety.acc), '漏拦 '+num(safety.miss)+' · ¥'+num(safety.cost_cny)],
+    ['意图判官', pct(intent.acc), '未过 >0.80 门槛'],
+    ['运行记录', d.runs.length, '近 50 次'],
+  ];
+  $('kpis').innerHTML=kpis.map(([k,v,s])=>`<div class="card"><h2>${esc(k)}</h2><div class="kpi">${v}</div><div class="hint">${esc(s)}</div></div>`).join('');
+
+  // Agent 接入矩阵
+  $('t-adapters').innerHTML='<tr><th>Adapter</th><th>版本</th><th>health</th><th>域</th><th>套件</th><th>入口</th></tr>'+(d.adapters||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.version)}</td><td><span class="tag ${x.health==='OK'?'ok':'no'}">${esc(x.health)}</span></td><td>${esc(x.domain)}</td><td>${esc((x.supported_suites||[]).join(', '))}</td><td class="src">${esc(x.entry)}</td></tr>`).join('');
+
+  // 套件
+  $('t-suites').innerHTML='<tr><th>suite</th><th>版本</th><th>kind</th><th class="num">cases</th></tr>'+(d.suites||[]).map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.version)}</td><td>${esc(x.kind)}</td><td class="num">${num(x.n)}</td></tr>`).join('');
+
+  // 判官
+  const jr=Object.entries(judges).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${num(v.n)}</td><td class="num">${pct(v.acc)}</td><td class="num">${num(v.kappa)}</td><td class="num">${num(v.miss)}</td><td class="num">${num(v.clarify_recall)}</td><td class="src">${esc(v.source)}</td></tr>`).join('');
+  $('t-judges').innerHTML='<tr><th>判官</th><th class="num">n</th><th class="num">acc</th><th class="num">κ</th><th class="num">漏拦</th><th class="num">CLARIFY召回</th><th>出处</th></tr>'+(jr||'<tr><td colspan="7" class="na">无数据</td></tr>');
+
+  // 门禁
+  $('t-gates').innerHTML='<tr><th>判官</th><th>acc&gt;0.80</th><th>召回&gt;0</th><th>结论</th><th>出处</th></tr>'+(d.gates||[]).map(x=>`<tr><td>${esc(x.judge)}</td><td>${x.acc_gt_080?'✅':'❌'}</td><td>${x.clarify_recall_gt_0?'✅':'❌'}</td><td><span class="tag ${x.passed?'ok':'no'}">${x.passed?'通过':'未通过'}</span></td><td class="src">${esc(x.source)}</td></tr>`).join('');
+
+  // usage
+  $('t-usage').innerHTML='<tr><th class="num">prompt_tokens</th><th class="num">tokens_out</th><th class="num">calls</th><th>出处</th></tr>'+(d.usage||[]).map(x=>`<tr><td class="num">${num(x.prompt_tokens)}</td><td class="num">${num(x.tokens_out)}</td><td class="num">${num(x.calls)}</td><td class="src">${esc(x.source)}</td></tr>`).join('');
+
+  // runs
+  $('t-runs').innerHTML='<tr><th>run_id</th><th>suite</th><th>adapter</th><th class="num">pass_rate</th><th class="num">CI95</th><th class="num">延迟ms</th><th class="num">错误</th><th>trace_id</th></tr>'+(d.runs||[]).map(x=>`<tr><td>${esc(x.run_id)}</td><td>${esc(x.suite)}</td><td>${esc(x.adapter)}</td><td class="num">${pct(x.pass_rate)}</td><td class="num">${esc(x.pass_rate_ci95_wilson)}</td><td class="num">${num(x.mean_latency_ms)}</td><td class="num">${num(x.error_count)}</td><td>${esc(x.trace_id)}</td></tr>`).join('');
+
+  // shadow
+  $('t-shadow').innerHTML='<tr><th>日志</th><th class="num">条数</th><th>标签分布</th><th>affects_score</th><th>trace_id</th></tr>'+(d.shadow_logs||[]).map(x=>`<tr><td class="src">${esc(x.source)}</td><td class="num">${num(x.n)}</td><td>${Object.entries(x.labels||{}).map(([k,v])=>esc(k)+':'+v).join(' / ')}</td><td><span class="tag ${x.affects_score?'ok':'warn'}">${x.affects_score?'全 false':'含非 false'}</span></td><td>${esc((x.trace_ids||[]).join(', '))}</td></tr>`).join('');
+
+  // data
+  $('t-data').innerHTML='<tr><th>数据集</th><th>域</th><th>任务</th><th class="num">条数</th><th>卡片</th></tr>'+(d.datasets||[]).map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.domain)}</td><td>${esc(x.task)}</td><td class="num">${num(x.n)}</td><td class="src">${esc(x.card)}</td></tr>`).join('');
+
+  // NA
+  $('t-na').innerHTML='<tr><th>指标</th><th>为什么当前算不出</th></tr>'+(d.unavailable_metrics||[]).map(x=>`<tr><td>${esc(x.metric)}</td><td>${esc(x.reason)}</td></tr>`).join('');
+
+  // 跑批命令生成器（下拉填充）
+  $('sel-suite').innerHTML=(d.suites||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.id)}</option>`).join('');
+  $('sel-adapter').innerHTML=(d.adapters||[]).filter(a=>a.health==='OK').map(a=>`<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('');
+  genCmd();
+}
+
+function genCmd(){
+  const s=$('sel-suite').value||'safety_guard', a=$('sel-adapter').value||'cement_sales';
+  $('cmd-box').textContent='python cli.py run --suite '+s+' --adapter '+a+'   # 在评测中心根目录执行';
+  const box=$('api-box'); if(!box) return;
+  const origin=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8770';
+  box.textContent='# 或走 HTTP API（服务已起时）：\n'
+    +'curl -X POST '+origin+'/api/jobs -H "Content-Type: application/json" \\\n'
+    +'  -d \'{"suite":"'+s+'","adapter":"'+a+'"}\'   # 返回 job_id，轮询 /api/jobs/{job_id}';
+}
+
+async function load(){
+  // 优先走 FastAPI（同源 /api/overview，实时数据）；没有服务时回落静态 JSON。
+  const sources=['api/overview','dashboard_data.json'];
+  const errs=[];
+  for(const src of sources){
+    try{
+      const r=await fetch(src,{cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      render(d);
+      const via=(d&&d._cached===false)?'API（实时重算）':(src==='api/overview'?'API':'静态 JSON');
+      $('status').textContent='已载入 · 来源 ' + via + ' · 生成于 ' + (d.generated_at||'—');
+      return;
+    }catch(e){ errs.push(src+': '+e.message); }
+  }
+  $('status').textContent='无法自动读取（'+errs.join(' / ')+'）；请用 python cli.py serve 启动，或手动选择 JSON';
+}
+function onFile(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{render(JSON.parse(rd.result));$('status').textContent='已载入 '+f.name;}catch(e){$('status').textContent='JSON 解析失败：'+e.message;}};
+  rd.readAsText(f);
+}
+load();
+</script>
+</body>
+</html>

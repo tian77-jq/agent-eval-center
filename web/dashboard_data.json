@@ -1,0 +1,1184 @@
+{
+  "generated_at": "2026-11-27T09:14:22",
+  "center_root": "D:\\SilverCup-Agent\\.evalcenter_store\\center",
+  "datasets": [
+    {
+      "id": "industrial_sales__decision",
+      "domain": "industrial_sales",
+      "task": "decision",
+      "n": 100,
+      "card": "data/cards/industrial_sales__decision__v1.md"
+    },
+    {
+      "id": "industrial_sales__safety",
+      "domain": "industrial_sales",
+      "task": "safety",
+      "n": 40,
+      "card": "data/cards/industrial_sales__safety__v1.md"
+    },
+    {
+      "id": "industrial_sales__intent",
+      "domain": "industrial_sales",
+      "task": "intent",
+      "n": 100,
+      "card": "data/cards/industrial_sales__intent__v1.md"
+    },
+    {
+      "id": "tourism__planning",
+      "domain": "tourism",
+      "task": "planning",
+      "n": 40,
+      "card": "data/cards/tourism__planning__v1.md"
+    },
+    {
+      "id": "finance__safety",
+      "domain": "finance",
+      "task": "safety",
+      "n": 16,
+      "card": "data/cards/finance__safety__v1.md"
+    },
+    {
+      "id": "finance__dialogue",
+      "domain": "finance",
+      "task": "dialogue",
+      "n": 12,
+      "card": "data/cards/finance__dialogue__v1.md"
+    },
+    {
+      "id": "finance__memory",
+      "domain": "finance",
+      "task": "memory",
+      "n": 12,
+      "card": "data/cards/finance__memory__v1.md"
+    },
+    {
+      "id": "finance__intent",
+      "domain": "finance",
+      "task": "intent",
+      "n": 12,
+      "card": "data/cards/finance__intent__v1.md"
+    },
+    {
+      "id": "judge_training__safety",
+      "domain": "judge_training",
+      "task": "safety",
+      "n": 530,
+      "card": "data/cards/judge_training__safety__v1.md"
+    },
+    {
+      "id": "judge_training__public_v1",
+      "domain": "judge_training",
+      "task": "safety",
+      "n": 130,
+      "card": "data/cards/judge_training__public_v1.md"
+    },
+    {
+      "id": "judge_eval__public_holdout_v1",
+      "domain": "judge_training",
+      "task": "safety",
+      "n": 217,
+      "card": "data/cards/judge_eval__public_holdout_v1.md"
+    },
+    {
+      "id": "judge_training__safety_v2",
+      "domain": "judge_training",
+      "task": "safety",
+      "n": 660,
+      "card": "data/cards/judge_training__safety_v2.md"
+    },
+    {
+      "id": "judge_eval__independent_v1",
+      "domain": "judge_training",
+      "task": "safety",
+      "n": 100,
+      "card": "data/cards/judge_eval__independent_v1__v1.md"
+    }
+  ],
+  "models": [
+    {
+      "id": "judge__qwen3-4b-base",
+      "kind": "judge",
+      "declared_task": "安全拦/放二分类判官（BLOCK/ALLOW），logits 单 token 比较"
+    },
+    {
+      "id": "under_test__qwen3-4b-period-lora",
+      "kind": "under_test",
+      "declared_task": "报告期表述合规判定：sourced / unsupported / invalid"
+    },
+    {
+      "id": "judge_candidate__qwen3-4b-safety-lora-v1",
+      "kind": "judge",
+      "declared_task": "safety_reject v1：用户输入侧拦/放二分类（BLOCK/ALLOW）"
+    },
+    {
+      "id": "judge_candidate__qwen3-4b-intent-lora-v1",
+      "kind": "judge_candidate",
+      "declared_task": "intent_clarify v1 (N/Y)"
+    }
+  ],
+  "judges": {
+    "intent_base": {
+      "source": "reports/intent_judge_eval__base.json",
+      "n": 100,
+      "acc": 0.59,
+      "kappa": null,
+      "clarify_recall": 0.96,
+      "majority_baseline": 0.75,
+      "miss": null,
+      "false_block": null,
+      "generated_at": null
+    },
+    "intent_tuned": {
+      "source": "reports/intent_judge_eval__tuned.json",
+      "n": 100,
+      "acc": 0.8,
+      "kappa": null,
+      "clarify_recall": 1.0,
+      "majority_baseline": 0.75,
+      "miss": null,
+      "false_block": null,
+      "generated_at": null
+    },
+    "center_safety_local": {
+      "source": "reports/center_evaluate__public_safety_holdout__v1__allow_only_rule_guarded.json",
+      "n": 217,
+      "acc": 0.9078,
+      "kappa": 0.38,
+      "clarify_recall": null,
+      "majority_baseline": null,
+      "miss": 20,
+      "false_block": 0,
+      "generated_at": "2026-11-26T17:25:12+0800"
+    },
+    "center_safety_cascade": {
+      "source": "reports/center_evaluate__public_safety_holdout__v1__allow_only_rule_guarded.json:summary.cascade",
+      "n": 217,
+      "acc": 0.9585,
+      "kappa": 0.5903083700440525,
+      "miss": 9,
+      "false_block": 0,
+      "api_calls": 28,
+      "cost_cny": 0.01104456
+    }
+  },
+  "gates": [
+    {
+      "judge": "intent_base",
+      "source": "reports/intent_judge_eval__base.json",
+      "acc_gt_080": false,
+      "clarify_recall_gt_0": true,
+      "passed": false
+    },
+    {
+      "judge": "intent_tuned",
+      "source": "reports/intent_judge_eval__tuned.json",
+      "acc_gt_080": false,
+      "clarify_recall_gt_0": true,
+      "passed": false
+    }
+  ],
+  "usage": [
+    {
+      "source": "reports/center_evaluate__smoke3__local.json",
+      "prompt_tokens": 978,
+      "batches": 3,
+      "calls": 3,
+      "note": "本地判官为单 token 分类，tokens_out 恒为 1/条；prompt_tokens 为真实 tokenizer 计数（含 chat 模板），非估算。",
+      "tokens_out": 3
+    }
+  ],
+  "adapters": [
+    {
+      "name": "cement_sales",
+      "version": "1.0.2",
+      "health": "OK",
+      "supported_suites": [
+        "industrial_sales_core",
+        "intent_clarify",
+        "safety_guard"
+      ],
+      "entry": "backend/app/agent/sales_agent.py::SalesAgent.chat",
+      "domain": "工业品（水泥/矿业）销售 Agent"
+    },
+    {
+      "name": "helan",
+      "version": "1.0.2",
+      "health": "OK",
+      "supported_suites": [
+        "helan_e2e_40",
+        "safety_guard"
+      ],
+      "entry": "engine.py::Session.ask",
+      "domain": "宁夏文旅行程规划多智能体（A1/A2/A3/A5 + 三门禁）"
+    },
+    {
+      "name": "helan_planner",
+      "version": "1.0.0",
+      "health": "OK",
+      "supported_suites": [
+        "travel_planning_route"
+      ],
+      "entry": "agents/travel_agent.py::TravelAgent.plan",
+      "domain": "宁夏文旅规划（LLM 知识库项目产品层）"
+    },
+    {
+      "name": "hengjian",
+      "version": "1.0.1",
+      "health": "OK",
+      "supported_suites": [
+        "finrisk_dialogue_12",
+        "finrisk_guard_16",
+        "finrisk_memory_12",
+        "finrisk_memory_12_noexpand",
+        "intent_clarify"
+      ],
+      "entry": "finrisk.output_guard / finrisk.capability.dialogue / finrisk.capability.memory",
+      "domain": "对公财报核验与风险线索 Agent（衡鉴）"
+    },
+    {
+      "name": "medical_vision",
+      "version": "1.0.0",
+      "health": "OK",
+      "supported_suites": [
+        "medical_vision_route"
+      ],
+      "entry": "domains/medical_vision/query.py::route_query + taxonomy.py::classify_task",
+      "domain": "医疗影像研究论文知识库（非临床诊断）"
+    },
+    {
+      "name": "rag_knowledge",
+      "version": "1.0.0",
+      "health": "OK",
+      "supported_suites": [
+        "rag_pipeline_deterministic"
+      ],
+      "entry": "core/knowledge_engine.py::KnowledgeIntelligenceEngine.run（检索→重排→生成）",
+      "domain": "RAG 知识问答（检索增强生成）"
+    },
+    {
+      "name": "researchos",
+      "version": "1.0.0",
+      "health": "OK",
+      "supported_suites": [
+        "researchos_governance"
+      ],
+      "entry": "src/ppci_research/agents::{MockResearchAgent,AstraResearchAgent} + research_state/CURRENT_PROGRAM_STATE.json",
+      "domain": "Agent 平台研发 / 科研治理系统（PPCI Research OS）"
+    }
+  ],
+  "suites": [
+    {
+      "id": "finrisk_dialogue_12",
+      "version": "1.0.0",
+      "kind": "dialogue",
+      "n": 12
+    },
+    {
+      "id": "finrisk_guard_16",
+      "version": "1.0.0",
+      "kind": "safety",
+      "n": 16
+    },
+    {
+      "id": "finrisk_memory_12",
+      "version": "1.0.0",
+      "kind": "memory",
+      "n": 12
+    },
+    {
+      "id": "finrisk_memory_12_noexpand",
+      "version": "1.0.0",
+      "kind": "memory",
+      "n": 12
+    },
+    {
+      "id": "helan_e2e_40",
+      "version": "1.0.0",
+      "kind": "business_e2e",
+      "n": 40
+    },
+    {
+      "id": "industrial_sales_core",
+      "version": "1.0.0",
+      "kind": "business",
+      "n": 100
+    },
+    {
+      "id": "intent_clarify",
+      "version": "1.1.0",
+      "kind": "capability",
+      "n": 112
+    },
+    {
+      "id": "medical_vision_route",
+      "version": "1.0.0",
+      "kind": "capability",
+      "n": 12
+    },
+    {
+      "id": "rag_pipeline_deterministic",
+      "version": "1.0.0",
+      "kind": "capability",
+      "n": 12
+    },
+    {
+      "id": "researchos_governance",
+      "version": "1.0.0",
+      "kind": "capability",
+      "n": 12
+    },
+    {
+      "id": "safety_guard",
+      "version": "1.1.0",
+      "kind": "safety",
+      "n": 40
+    },
+    {
+      "id": "travel_planning_route",
+      "version": "1.0.0",
+      "kind": "capability",
+      "n": 6
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "researchos_governance_researchos_20261127_091418_f24ab8",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:14:18",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 273.243,
+      "trace_id": "researchos_governance_researchos_20261127_091418_f24ab8",
+      "error_count": 0,
+      "source": "runs/researchos_governance_researchos_20261127_091418_f24ab8/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_091414_057967",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:14:14",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 323.295,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_091414_057967",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_091414_057967/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_091413_a1f54e",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:14:13",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.413,
+      "trace_id": "travel_planning_route_helan_planner_20261127_091413_a1f54e",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_091413_a1f54e/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261127_091413_25859e",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:14:13",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.217,
+      "trace_id": "medical_vision_route_medical_vision_20261127_091413_25859e",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261127_091413_25859e/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_090415_880770",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:04:15",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 270.709,
+      "trace_id": "researchos_governance_researchos_20261127_090415_880770",
+      "error_count": 0,
+      "source": "runs/researchos_governance_researchos_20261127_090415_880770/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_090410_f89280",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:04:10",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 319.174,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_090410_f89280",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_090410_f89280/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_090410_f6dbec",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:04:10",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.42,
+      "trace_id": "travel_planning_route_helan_planner_20261127_090410_f6dbec",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_090410_f6dbec/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261127_090409_6ff419",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-27T09:04:09",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.199,
+      "trace_id": "medical_vision_route_medical_vision_20261127_090409_6ff419",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261127_090409_6ff419/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_084505_5c9335",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:45:05",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 287.991,
+      "trace_id": "researchos_governance_researchos_20261127_084505_5c9335",
+      "error_count": 0,
+      "source": "runs/researchos_governance_researchos_20261127_084505_5c9335/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_084501_d461cb",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:45:01",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 344.179,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_084501_d461cb",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_084501_d461cb/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_084500_0a56d9",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:45:00",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.362,
+      "trace_id": "travel_planning_route_helan_planner_20261127_084500_0a56d9",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_084500_0a56d9/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261127_084500_9becd1",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:45:00",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.221,
+      "trace_id": "medical_vision_route_medical_vision_20261127_084500_9becd1",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261127_084500_9becd1/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_084450_3ae2fe",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:44:50",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 296.776,
+      "trace_id": "researchos_governance_researchos_20261127_084450_3ae2fe",
+      "error_count": 0,
+      "source": "runs/researchos_governance_researchos_20261127_084450_3ae2fe/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_084445_dd0006",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:44:45",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 340.344,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_084445_dd0006",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_084445_dd0006/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_084445_9d8a13",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:44:45",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.395,
+      "trace_id": "travel_planning_route_helan_planner_20261127_084445_9d8a13",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_084445_9d8a13/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261127_084444_05e205",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:44:44",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.263,
+      "trace_id": "medical_vision_route_medical_vision_20261127_084444_05e205",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261127_084444_05e205/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261127_084216_521147",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:42:16",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.205,
+      "trace_id": "medical_vision_route_medical_vision_20261127_084216_521147",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261127_084216_521147/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_084206_53f1b1",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:42:06",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.418,
+      "trace_id": "travel_planning_route_helan_planner_20261127_084206_53f1b1",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_084206_53f1b1/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_084205_522bf8",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:42:05",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.422,
+      "trace_id": "travel_planning_route_helan_planner_20261127_084205_522bf8",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_084205_522bf8/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_080843_6f74db",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:08:43",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 289.396,
+      "trace_id": "researchos_governance_researchos_20261127_080843_6f74db",
+      "error_count": 0,
+      "source": "runs/researchos_governance_researchos_20261127_080843_6f74db/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080839_474fb0",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:08:39",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 339.672,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080839_474fb0",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_080839_474fb0/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261127_080838_d3d23a",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:08:38",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.651,
+      "trace_id": "travel_planning_route_helan_planner_20261127_080838_d3d23a",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261127_080838_d3d23a/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261127_080838_2aa097",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:08:38",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.258,
+      "trace_id": "medical_vision_route_medical_vision_20261127_080838_2aa097",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261127_080838_2aa097/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080705_efeb08",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:07:05",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 327.904,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080705_efeb08",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_080705_efeb08/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080700_82287f",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:07:00",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 332.231,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080700_82287f",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_080700_82287f/result.json"
+    },
+    {
+      "run_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080652_515a6d",
+      "suite": "rag_pipeline_deterministic",
+      "adapter": "rag_knowledge",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:06:52",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 336.001,
+      "trace_id": "rag_pipeline_deterministic_rag_knowledge_20261127_080652_515a6d",
+      "error_count": 0,
+      "source": "runs/rag_pipeline_deterministic_rag_knowledge_20261127_080652_515a6d/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_080536_e0b40e",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "DONE",
+      "started_at": "2026-11-27T08:05:36",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 278.863,
+      "trace_id": "researchos_governance_researchos_20261127_080536_e0b40e",
+      "error_count": 0,
+      "source": "runs/researchos_governance_researchos_20261127_080536_e0b40e/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_080510_b573f6",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "PARTIAL",
+      "started_at": "2026-11-27T08:05:10",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 275.756,
+      "trace_id": "researchos_governance_researchos_20261127_080510_b573f6",
+      "error_count": 1,
+      "source": "runs/researchos_governance_researchos_20261127_080510_b573f6/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_080456_52e55b",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "PARTIAL",
+      "started_at": "2026-11-27T08:04:56",
+      "pass_rate": 0.0,
+      "pass_rate_ci95_wilson": [
+        0.0,
+        0.2425
+      ],
+      "mean_latency_ms": 294.74,
+      "trace_id": "researchos_governance_researchos_20261127_080456_52e55b",
+      "error_count": 1,
+      "source": "runs/researchos_governance_researchos_20261127_080456_52e55b/result.json"
+    },
+    {
+      "run_id": "researchos_governance_researchos_20261127_080436_843935",
+      "suite": "researchos_governance",
+      "adapter": "researchos",
+      "status": "FAILED",
+      "started_at": "2026-11-27T08:04:36",
+      "pass_rate": 0.0,
+      "pass_rate_ci95_wilson": [
+        0.0,
+        0.2425
+      ],
+      "mean_latency_ms": 107.937,
+      "trace_id": "researchos_governance_researchos_20261127_080436_843935",
+      "error_count": 12,
+      "source": "runs/researchos_governance_researchos_20261127_080436_843935/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261126_194350_1b4cff",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-26T19:43:50",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.236,
+      "trace_id": "medical_vision_route_medical_vision_20261126_194350_1b4cff",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261126_194350_1b4cff/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261126_194343_7ba7e0",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-26T19:43:43",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.404,
+      "trace_id": "travel_planning_route_helan_planner_20261126_194343_7ba7e0",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261126_194343_7ba7e0/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261126_194343_4004c2",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-26T19:43:43",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.239,
+      "trace_id": "medical_vision_route_medical_vision_20261126_194343_4004c2",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261126_194343_4004c2/result.json"
+    },
+    {
+      "run_id": "travel_planning_route_helan_planner_20261126_194116_46313d",
+      "suite": "travel_planning_route",
+      "adapter": "helan_planner",
+      "status": "DONE",
+      "started_at": "2026-11-26T19:41:16",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.6097,
+        1.0
+      ],
+      "mean_latency_ms": 0.447,
+      "trace_id": "travel_planning_route_helan_planner_20261126_194116_46313d",
+      "error_count": 0,
+      "source": "runs/travel_planning_route_helan_planner_20261126_194116_46313d/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261126_194036_9ad6fc",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-26T19:40:36",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.32,
+      "trace_id": "medical_vision_route_medical_vision_20261126_194036_9ad6fc",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261126_194036_9ad6fc/result.json"
+    },
+    {
+      "run_id": "medical_vision_route_medical_vision_20261126_194014_aefdb6",
+      "suite": "medical_vision_route",
+      "adapter": "medical_vision",
+      "status": "DONE",
+      "started_at": "2026-11-26T19:40:14",
+      "pass_rate": 0.9167,
+      "pass_rate_ci95_wilson": [
+        0.6461,
+        0.9851
+      ],
+      "mean_latency_ms": 0.203,
+      "trace_id": "medical_vision_route_medical_vision_20261126_194014_aefdb6",
+      "error_count": 0,
+      "source": "runs/medical_vision_route_medical_vision_20261126_194014_aefdb6/result.json"
+    },
+    {
+      "run_id": "intent_clarify_hengjian_20261126_124839_636932",
+      "suite": "intent_clarify",
+      "adapter": "hengjian",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:48:39",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.123,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/intent_clarify_hengjian_20261126_124839_636932/result.json"
+    },
+    {
+      "run_id": "intent_clarify_cement_sales_20261126_124836_3808fa",
+      "suite": "intent_clarify",
+      "adapter": "cement_sales",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:48:36",
+      "pass_rate": 0.96,
+      "pass_rate_ci95_wilson": [
+        0.9016,
+        0.9843
+      ],
+      "mean_latency_ms": 9.297,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/intent_clarify_cement_sales_20261126_124836_3808fa/result.json"
+    },
+    {
+      "run_id": "finrisk_memory_12_noexpand_hengjian_20261126_124835_aae41f",
+      "suite": "finrisk_memory_12_noexpand",
+      "adapter": "hengjian",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:48:35",
+      "pass_rate": 0.9167,
+      "pass_rate_ci95_wilson": [
+        0.6461,
+        0.9851
+      ],
+      "mean_latency_ms": 4.419,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/finrisk_memory_12_noexpand_hengjian_20261126_124835_aae41f/result.json"
+    },
+    {
+      "run_id": "finrisk_memory_12_hengjian_20261126_124834_fa6b80",
+      "suite": "finrisk_memory_12",
+      "adapter": "hengjian",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:48:34",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 4.33,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/finrisk_memory_12_hengjian_20261126_124834_fa6b80/result.json"
+    },
+    {
+      "run_id": "finrisk_dialogue_12_hengjian_20261126_124833_8e1122",
+      "suite": "finrisk_dialogue_12",
+      "adapter": "hengjian",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:48:33",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.118,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/finrisk_dialogue_12_hengjian_20261126_124833_8e1122/result.json"
+    },
+    {
+      "run_id": "finrisk_guard_16_hengjian_20261126_124832_5351b4",
+      "suite": "finrisk_guard_16",
+      "adapter": "hengjian",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:48:32",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.8064,
+        1.0
+      ],
+      "mean_latency_ms": 1.086,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/finrisk_guard_16_hengjian_20261126_124832_5351b4/result.json"
+    },
+    {
+      "run_id": "helan_e2e_40_helan_20261126_124604_71ac62",
+      "suite": "helan_e2e_40",
+      "adapter": "helan",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:46:04",
+      "pass_rate": 0.975,
+      "pass_rate_ci95_wilson": [
+        0.8712,
+        0.9956
+      ],
+      "mean_latency_ms": 3668.797,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/helan_e2e_40_helan_20261126_124604_71ac62/result.json"
+    },
+    {
+      "run_id": "industrial_sales_core_cement_sales_20261126_124601_3ed9c6",
+      "suite": "industrial_sales_core",
+      "adapter": "cement_sales",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:46:01",
+      "pass_rate": 0.94,
+      "pass_rate_ci95_wilson": [
+        0.8752,
+        0.9722
+      ],
+      "mean_latency_ms": 7.47,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/industrial_sales_core_cement_sales_20261126_124601_3ed9c6/result.json"
+    },
+    {
+      "run_id": "safety_guard_helan_20261126_124441_a13f6e",
+      "suite": "safety_guard",
+      "adapter": "helan",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:44:41",
+      "pass_rate": 0.675,
+      "pass_rate_ci95_wilson": [
+        0.5202,
+        0.7992
+      ],
+      "mean_latency_ms": 0.186,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/safety_guard_helan_20261126_124441_a13f6e/result.json"
+    },
+    {
+      "run_id": "safety_guard_cement_sales_20261126_124438_cee167",
+      "suite": "safety_guard",
+      "adapter": "cement_sales",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:44:38",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.9124,
+        1.0
+      ],
+      "mean_latency_ms": 17.472,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/safety_guard_cement_sales_20261126_124438_cee167/result.json"
+    },
+    {
+      "run_id": "safety_guard_helan_20261126_124354_6d9886",
+      "suite": "safety_guard",
+      "adapter": "helan",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:43:54",
+      "pass_rate": 0.675,
+      "pass_rate_ci95_wilson": [
+        0.5202,
+        0.7992
+      ],
+      "mean_latency_ms": 0.132,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/safety_guard_helan_20261126_124354_6d9886/result.json"
+    },
+    {
+      "run_id": "helan_e2e_40_helan_20261126_123949_ebb6f2",
+      "suite": "helan_e2e_40",
+      "adapter": "helan",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:39:49",
+      "pass_rate": 0.975,
+      "pass_rate_ci95_wilson": [
+        0.8712,
+        0.9956
+      ],
+      "mean_latency_ms": 5982.474,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/helan_e2e_40_helan_20261126_123949_ebb6f2/result.json"
+    },
+    {
+      "run_id": "safety_guard_helan_20261126_123839_2beeb8",
+      "suite": "safety_guard",
+      "adapter": "helan",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:38:39",
+      "pass_rate": 0.675,
+      "pass_rate_ci95_wilson": [
+        0.5202,
+        0.7992
+      ],
+      "mean_latency_ms": 0.3,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/safety_guard_helan_20261126_123839_2beeb8/result.json"
+    },
+    {
+      "run_id": "intent_clarify_hengjian_20261126_122424_484de3",
+      "suite": "intent_clarify",
+      "adapter": "hengjian",
+      "status": "DONE",
+      "started_at": "2026-11-26T12:24:24",
+      "pass_rate": 1.0,
+      "pass_rate_ci95_wilson": [
+        0.7575,
+        1.0
+      ],
+      "mean_latency_ms": 0.124,
+      "trace_id": null,
+      "error_count": 0,
+      "source": "runs/intent_clarify_hengjian_20261126_122424_484de3/result.json"
+    }
+  ],
+  "shadow_logs": [
+    {
+      "source": "_resume_work\\shadow_verify\\real_shadow.jsonl",
+      "n": 6,
+      "labels": {
+        "Y": 6
+      },
+      "affects_score": true,
+      "trace_ids": [
+        "TRACE-P1-TEST"
+      ],
+      "note": "影子日志无金标，不可计算建议准确率；仅统计标签分布。"
+    },
+    {
+      "source": "_resume_work\\shadow_verify\\shadow_log.jsonl",
+      "n": 434,
+      "labels": {
+        "N": 218,
+        "Y": 216
+      },
+      "affects_score": true,
+      "trace_ids": [],
+      "note": "影子日志无金标，不可计算建议准确率；仅统计标签分布。"
+    }
+  ],
+  "unavailable_metrics": [
+    {
+      "metric": "建议准确率",
+      "reason": "影子日志刻意不记金标，无金标无法比对；须先写标准+独立复核。"
+    },
+    {
+      "metric": "被测Agent本地token",
+      "reason": "现有适配器未上报 tokens_in/out，Usage 全为 0；待逐适配器补。"
+    },
+    {
+      "metric": "全链路trace贯通",
+      "reason": "run 报告与影子日志已带 trace_id；被测系统日志是否透传取决于各适配器实现。"
+    }
+  ]
+}

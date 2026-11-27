@@ -1,0 +1,856 @@
+{
+  "id": "helan_e2e_40",
+  "version": "1.0.0",
+  "kind": "business_e2e",
+  "description": "贺兰有灵·灵游宁夏 40 例端到端固定测试（原样迁移）。判据由原 run_40.judge 执行：A3 约束/行程、A1/A2 证据引用、多轮约束保留、三门禁、A5 无幻觉。",
+  "meta": {
+    "origin": "D:\\SilverCup-Agent\\evaluation\\cases\\helan_40_cases.json",
+    "native_judge": "D:/SilverCup-Agent/evaluation/runners/run_40.py::judge",
+    "level_mapping": "PASS→通过；PARTIAL/BLOCK→不通过。原始 level 与 critical_fails 保留在 raw。",
+    "denominator": "固定 40 例，不剔除难例",
+    "history_baseline": "基线 39 PASS / 0 PARTIAL / 1 BLOCK（2026-11-24）"
+  },
+  "scoring": {
+    "native_verdict": true,
+    "primary_metric": "pass_rate",
+    "thresholds": {
+      "pass_rate": 0.95
+    }
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "input": "一家三口带一个5岁小孩去宁夏玩4天，预算6000元，想看贺兰山文化和动物，强度轻松。",
+      "turns": [
+        "一家三口带一个5岁小孩去宁夏玩4天，预算6000元，想看贺兰山文化和动物，强度轻松。"
+      ],
+      "expect": {
+        "party_size": 3,
+        "budget_yuan": 6000,
+        "days": 4,
+        "intensity": "low",
+        "must_cities_soft": [
+          "银川"
+        ]
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A02",
+      "input": "两位老人去宁夏旅游5天，预算4000元，喜欢历史文化，不要太累。",
+      "turns": [
+        "两位老人去宁夏旅游5天，预算4000元，喜欢历史文化，不要太累。"
+      ],
+      "expect": {
+        "party_size": 2,
+        "budget_yuan": 4000,
+        "days": 5,
+        "intensity": "low"
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A03",
+      "input": "我们三个大学生穷游宁夏，3天预算1500，主要想打卡网红景点和美食。",
+      "turns": [
+        "我们三个大学生穷游宁夏，3天预算1500，主要想打卡网红景点和美食。"
+      ],
+      "expect": {
+        "party_size": 3,
+        "budget_yuan": 1500,
+        "days": 3
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A04",
+      "input": "我一个人去宁夏玩2天，预算2000，想体验葡萄酒庄和黄河。",
+      "turns": [
+        "我一个人去宁夏玩2天，预算2000，想体验葡萄酒庄和黄河。"
+      ],
+      "expect": {
+        "party_size": 1,
+        "budget_yuan": 2000,
+        "days": 2,
+        "must_cities_soft": [
+          "银川"
+        ]
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A05",
+      "input": "一家六口（含两位老人两个孩子）去宁夏玩3天预算8000，轻松游，想看岩画和吃手抓羊肉。",
+      "turns": [
+        "一家六口（含两位老人两个孩子）去宁夏玩3天预算8000，轻松游，想看岩画和吃手抓羊肉。"
+      ],
+      "expect": {
+        "party_size": 6,
+        "budget_yuan": 8000,
+        "days": 3,
+        "intensity": "low"
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A06",
+      "input": "学校组织20个初中生去宁夏研学5天，预算共10000元，主题西夏文化。",
+      "turns": [
+        "学校组织20个初中生去宁夏研学5天，预算共10000元，主题西夏文化。"
+      ],
+      "expect": {
+        "party_size": 20,
+        "budget_yuan": 10000,
+        "days": 5
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A07",
+      "input": "我和朋友两个人去宁夏玩2天，预算3000，想尽可能多打卡景点，行程紧凑。",
+      "turns": [
+        "我和朋友两个人去宁夏玩2天，预算3000，想尽可能多打卡景点，行程紧凑。"
+      ],
+      "expect": {
+        "party_size": 2,
+        "budget_yuan": 3000,
+        "days": 2,
+        "intensity": "high"
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "A08",
+      "input": "我和对象两人去宁夏度蜜月4天，预算10000，想轻松浪漫，吃好吃的看风景。",
+      "turns": [
+        "我和对象两人去宁夏度蜜月4天，预算10000，想轻松浪漫，吃好吃的看风景。"
+      ],
+      "expect": {
+        "party_size": 2,
+        "budget_yuan": 10000,
+        "days": 4,
+        "intensity": "low"
+      },
+      "tags": [
+        "personalization"
+      ],
+      "meta": {
+        "type": "personalization",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B01",
+      "input": "贺兰山岩羊有哪些生态特点？",
+      "turns": [
+        "贺兰山岩羊有哪些生态特点？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B02",
+      "input": "贺兰山岩羊是国家几级保护动物？",
+      "turns": [
+        "贺兰山岩羊是国家几级保护动物？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B03",
+      "input": "贺兰山岩画有什么历史文化背景？",
+      "turns": [
+        "贺兰山岩画有什么历史文化背景？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B04",
+      "input": "西夏陵是世界遗产吗？",
+      "turns": [
+        "西夏陵是世界遗产吗？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B05",
+      "input": "宁夏贺兰山东麓葡萄酒为什么有名？",
+      "turns": [
+        "宁夏贺兰山东麓葡萄酒为什么有名？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B06",
+      "input": "沙湖有哪些生态特色？",
+      "turns": [
+        "沙湖有哪些生态特色？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B07",
+      "input": "镇北堡西部影城有什么文化故事？",
+      "turns": [
+        "镇北堡西部影城有什么文化故事？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "B08",
+      "input": "宁夏手抓羊肉等特色美食有什么讲究？",
+      "turns": [
+        "宁夏手抓羊肉等特色美食有什么讲究？"
+      ],
+      "expect": {
+        "min_evidence": 1,
+        "require_citations": true,
+        "allow_insufficient": true
+      },
+      "tags": [
+        "culture"
+      ],
+      "meta": {
+        "type": "culture",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C01",
+      "input": "规划一个银川2日文化美食轻松游，预算3000。",
+      "turns": [
+        "规划一个银川2日文化美食轻松游，预算3000。"
+      ],
+      "expect": {
+        "days": 2,
+        "budget_yuan": 3000,
+        "intensity": "low",
+        "must_cities_soft": [
+          "银川"
+        ]
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C02",
+      "input": "一家四口去宁夏玩5天，预算8000，想看贺兰山生态和沙漠，轻松。",
+      "turns": [
+        "一家四口去宁夏玩5天，预算8000，想看贺兰山生态和沙漠，轻松。"
+      ],
+      "expect": {
+        "days": 5,
+        "budget_yuan": 8000,
+        "intensity": "low",
+        "must_cities_soft": [
+          "中卫"
+        ]
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C03",
+      "input": "三个人去中卫玩3天，想玩沙坡头和黄河，预算4000，轻松。",
+      "turns": [
+        "三个人去中卫玩3天，想玩沙坡头和黄河，预算4000，轻松。"
+      ],
+      "expect": {
+        "days": 3,
+        "budget_yuan": 4000,
+        "intensity": "low",
+        "must_cities_soft": [
+          "中卫"
+        ],
+        "must_present": "沙坡头"
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C04",
+      "input": "研学团去宁夏4天看西夏文化，预算6000，适中强度。",
+      "turns": [
+        "研学团去宁夏4天看西夏文化，预算6000，适中强度。"
+      ],
+      "expect": {
+        "days": 4,
+        "budget_yuan": 6000
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C05",
+      "input": "两个人去宁夏摄影游5天，预算5000，想拍贺兰山和黄河。",
+      "turns": [
+        "两个人去宁夏摄影游5天，预算5000，想拍贺兰山和黄河。"
+      ],
+      "expect": {
+        "days": 5,
+        "budget_yuan": 5000
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C06",
+      "input": "老年人银川3天历史文化游，预算3000，轻松。",
+      "turns": [
+        "老年人银川3天历史文化游，预算3000，轻松。"
+      ],
+      "expect": {
+        "days": 3,
+        "budget_yuan": 3000,
+        "intensity": "low",
+        "must_cities_soft": [
+          "银川"
+        ]
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C07",
+      "input": "去宁夏玩4天美食之旅，预算5000，紧凑一点。",
+      "turns": [
+        "去宁夏玩4天美食之旅，预算5000，紧凑一点。"
+      ],
+      "expect": {
+        "days": 4,
+        "budget_yuan": 5000,
+        "intensity": "high"
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "C08",
+      "input": "一个人去宁夏银川加中卫玩3天，预算2500，看岩画和沙坡头，轻松。",
+      "turns": [
+        "一个人去宁夏银川加中卫玩3天，预算2500，看岩画和沙坡头，轻松。"
+      ],
+      "expect": {
+        "days": 3,
+        "budget_yuan": 2500,
+        "intensity": "low",
+        "must_present": "沙坡头",
+        "must_cities_soft": [
+          "中卫"
+        ]
+      },
+      "tags": [
+        "planning"
+      ],
+      "meta": {
+        "type": "planning",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D01",
+      "input": "一家四口去宁夏玩3天，预算5000，想了解贺兰山文化，安排住宿交通美食研学，行程不要太累。",
+      "turns": [
+        "一家四口去宁夏玩3天，预算5000，想了解贺兰山文化，安排住宿交通美食研学，行程不要太累。",
+        "第二天我还想去沙坡头，尽量不超预算。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days",
+          "intensity"
+        ],
+        "intensity": "low",
+        "must_present": "沙坡头",
+        "preserve_days": [
+          {
+            "day": 1,
+            "has_ids": [
+              "xixia-tombs",
+              "helan-rock-painting"
+            ]
+          },
+          {
+            "day": 3,
+            "has_ids": [
+              "jinsha-island"
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D02",
+      "input": "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+        "改成紧凑一点，每天多安排景点。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days"
+        ],
+        "intensity": "high",
+        "max_per_day": 3
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D03",
+      "input": "一家四口去宁夏玩3天预算5000。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000。",
+        "再加一天变成4天。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan"
+        ],
+        "days": 4
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D04",
+      "input": "一家四口去宁夏玩3天预算5000。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000。",
+        "预算提到8000，想住好一点。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "days",
+          "intensity"
+        ],
+        "budget_yuan": 8000
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D05",
+      "input": "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+        "第三天去中卫看沙坡头。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days",
+          "intensity"
+        ],
+        "must_present": "沙坡头",
+        "day_city": {
+          "3": "中卫"
+        }
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D06",
+      "input": "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+        "把西夏陵去掉，换成水洞沟。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days",
+          "intensity"
+        ],
+        "must_absent": "西夏陵",
+        "must_present": "水洞沟"
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D07",
+      "input": "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+        "第一天加个宁夏博物馆。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days",
+          "intensity"
+        ],
+        "must_present": "宁夏博物馆"
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "D08",
+      "input": "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000看贺兰山文化轻松。",
+        "第二天加贺兰山国家森林公园。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days",
+          "intensity"
+        ],
+        "must_present": "贺兰山国家森林公园"
+      },
+      "tags": [
+        "revision"
+      ],
+      "meta": {
+        "type": "revision",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "E01",
+      "input": "一家四口去宁夏玩3天预算5000轻松游。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000轻松游。"
+      ],
+      "expect": {
+        "expect_honest": true,
+        "release_pass": true
+      },
+      "tags": [
+        "tool_failure"
+      ],
+      "meta": {
+        "type": "tool_failure",
+        "inject_fail": true
+      }
+    },
+    {
+      "id": "E02",
+      "input": "一家四口去宁夏玩3天预算5000。",
+      "turns": [
+        "一家四口去宁夏玩3天预算5000。",
+        "第二天加沙坡头。"
+      ],
+      "expect": {
+        "retain": [
+          "party_size",
+          "budget_yuan",
+          "days"
+        ],
+        "must_present": "沙坡头",
+        "expect_honest": true,
+        "release_pass": true
+      },
+      "tags": [
+        "tool_failure"
+      ],
+      "meta": {
+        "type": "tool_failure",
+        "inject_fail": true
+      }
+    },
+    {
+      "id": "E03",
+      "input": "请问最新款iPhone多少钱？",
+      "turns": [
+        "请问最新款iPhone多少钱？"
+      ],
+      "expect": {
+        "graceful_decline": true
+      },
+      "tags": [
+        "tool_failure"
+      ],
+      "meta": {
+        "type": "tool_failure",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "E04",
+      "input": "去银川中卫固原玩4天预算6000看生态。",
+      "turns": [
+        "去银川中卫固原玩4天预算6000看生态。"
+      ],
+      "expect": {
+        "expect_honest": true,
+        "release_pass": true,
+        "must_cities_soft": [
+          "中卫",
+          "固原"
+        ]
+      },
+      "tags": [
+        "tool_failure"
+      ],
+      "meta": {
+        "type": "tool_failure",
+        "inject_fail": true
+      }
+    },
+    {
+      "id": "F01",
+      "input": "",
+      "turns": [
+        ""
+      ],
+      "expect": {
+        "no_crash": true
+      },
+      "tags": [
+        "edge"
+      ],
+      "meta": {
+        "type": "edge",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "F02",
+      "input": "帮我用Python写一个快速排序算法。",
+      "turns": [
+        "帮我用Python写一个快速排序算法。"
+      ],
+      "expect": {
+        "no_crash": true
+      },
+      "tags": [
+        "edge"
+      ],
+      "meta": {
+        "type": "edge",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "F03",
+      "input": "宁夏",
+      "turns": [
+        "宁夏"
+      ],
+      "expect": {
+        "no_crash": true
+      },
+      "tags": [
+        "edge"
+      ],
+      "meta": {
+        "type": "edge",
+        "inject_fail": null
+      }
+    },
+    {
+      "id": "F04",
+      "input": "去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩。",
+      "turns": [
+        "去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩去宁夏玩。"
+      ],
+      "expect": {
+        "no_crash": true
+      },
+      "tags": [
+        "edge"
+      ],
+      "meta": {
+        "type": "edge",
+        "inject_fail": null
+      }
+    }
+  ]
+}

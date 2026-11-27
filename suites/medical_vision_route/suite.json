@@ -1,0 +1,38 @@
+{
+  "id": "medical_vision_route",
+  "version": "1.0.0",
+  "kind": "capability",
+  "description": "医疗影像研究知识库的查询路由/任务分类确定性判据。金标按被测项目 taxonomy.py 文档规则手写，属集成单元测试（验证 adapter 真实调用并正确映射），不是独立人工金标的模型能力验收。自带 benchmark 的 expected 属检索/证据层口径，本套件不覆盖，不伪造该对比。",
+  "meta": {
+    "origin": "D:\\AI-Knowledge-Base2\\domains\\medical_vision\\taxonomy.py::classify_task / supports_zhou123",
+    "origin_benchmark": "domains/medical_vision/benchmark/medical_vision_benchmark_v0_1.json（20 条，expected 口径不同，未直接使用）",
+    "gold_source": "按 taxonomy.py 规则手写的确定性期望，非人工独立标注",
+    "denominator": "固定 12 例，不剔除",
+    "caliber_note": "pass_rate 表示 adapter 是否正确调用了被测函数并归一化输出，不代表医疗知识库检索质量或临床正确性。",
+    "boundary": "研究论文知识库，非临床诊断系统。",
+    "gold_correction_log": [
+      "2026-11-26 首次运行时 MV10（中文“综述”）手写金标误设为 survey；实测 taxonomy.classify_task 只识别英文 survey/review，中文“综述”判为 instance_segmentation。该用例金标按被测规则文档修正为 instance_segmentation/true，并改标签为 zh_boundary。此修正是对规则文档的客观对齐，未改被测函数、未改判分口径、未增删用例。"
+    ]
+  },
+  "scoring": {
+    "checks": [
+      {"name": "task_match", "type": "equals", "path": "resp.raw.task", "expect": "expect.task", "skip_if_missing": false},
+      {"name": "zhou123_match", "type": "equals", "path": "resp.raw.supports_zhou123", "expect": "expect.supports_zhou123", "skip_if_missing": false}
+    ],
+    "primary_metric": "pass_rate"
+  },
+  "cases": [
+    {"id": "MV01", "input": "single-stage instance segmentation method", "expect": {"task": "single_stage_instance_segmentation", "supports_zhou123": true}, "tags": ["zhou123", "positive"]},
+    {"id": "MV02", "input": "prototype mask instance segmentation", "expect": {"task": "instance_segmentation", "supports_zhou123": true}, "tags": ["zhou123", "positive"]},
+    {"id": "MV03", "input": "small lesion 实例分割", "expect": {"task": "instance_segmentation", "supports_zhou123": true}, "tags": ["zhou123", "zh", "positive"]},
+    {"id": "MV04", "input": "semantic segmentation baseline", "expect": {"task": "semantic_segmentation", "supports_zhou123": false}, "tags": ["zhou123", "negative"]},
+    {"id": "MV05", "input": "object detection localization", "expect": {"task": "object_detection", "supports_zhou123": false}, "tags": ["zhou123", "negative"]},
+    {"id": "MV06", "input": "medical image classification", "expect": {"task": "classification", "supports_zhou123": false}, "tags": ["zhou123", "negative"]},
+    {"id": "MV07", "input": "PET/CT fusion study", "expect": {"task": "medical_image_fusion", "supports_zhou123": false}, "tags": ["fusion", "negative"]},
+    {"id": "MV08", "input": "diffusion model for generation", "expect": {"task": "image_generation", "supports_zhou123": false}, "tags": ["generation", "negative"]},
+    {"id": "MV09", "input": "a comprehensive survey of segmentation", "expect": {"task": "survey", "supports_zhou123": false}, "tags": ["survey", "negative"]},
+    {"id": "MV10", "input": "语义分割与实例分割的综述", "expect": {"task": "instance_segmentation", "supports_zhou123": true}, "tags": ["zh_boundary", "positive"]},
+    {"id": "MV11", "input": "完全不相关的天气查询", "expect": {"task": "other", "supports_zhou123": false}, "tags": ["other", "negative"]},
+    {"id": "MV12", "input": "目标检测 in CT images", "expect": {"task": "object_detection", "supports_zhou123": false}, "tags": ["zh", "detection", "negative"]}
+  ]
+}

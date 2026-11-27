@@ -1,0 +1,32 @@
+{
+  "id": "travel_planning_route",
+  "version": "1.0.0",
+  "kind": "capability",
+  "description": "文旅规划 Agent 在固定公开证据 fixture 下的证据消费与路线生成集成判据。金标按被测 TravelAgent 在 fixture 下的真实确定性行为手写，属集成单元测试，不是知识库检索质量或真实规划能力验收。",
+  "meta": {
+    "origin": "D:\\AI-Knowledge-Base2\\agents\\travel_agent.py::TravelAgent.plan",
+    "evidence": "固定公开证据 fixture（非真实知识库检索），见 adapters/helan_planner/adapter.py::FIXTURE_CONTEXT",
+    "gold_source": "按 TravelAgent 在 fixture 下的确定性输出手写，非人工独立标注",
+    "denominator": "固定 6 例",
+    "caliber_note": "pass_rate 表示 adapter 正确调用被测 planner 并归一化输出；不代表文旅知识库正确性。",
+    "boundary": [
+      "实测边界：被测 planner 的 missing_information 不识别中文数字天数（如“两日游”仍报缺 days），金标如实按此行为书写，未伪造槽位抽取能力。",
+      "evidence_ready 仅表示消费了注入的证据，不等于生成完整行程。"
+    ]
+  },
+  "scoring": {
+    "checks": [
+      {"name": "status_match", "type": "equals", "path": "resp.raw.status", "expect": "expect.status", "skip_if_missing": false},
+      {"name": "clarify_match", "type": "equals", "path": "resp.decision", "expect": "expect.decision", "skip_if_missing": false}
+    ],
+    "primary_metric": "pass_rate"
+  },
+  "cases": [
+    {"id": "TP01", "input": "宁夏银川两日游，想看西夏文化", "expect": {"status": "evidence_ready", "decision": "CLARIFY"}, "tags": ["have_evidence"]},
+    {"id": "TP02", "input": "宁夏三日游，喜欢历史文化", "expect": {"status": "evidence_ready", "decision": "CLARIFY"}, "tags": ["have_evidence"]},
+    {"id": "TP03", "input": "帮我安排宁夏旅游", "expect": {"status": "evidence_ready", "decision": "CLARIFY"}, "tags": ["vague"]},
+    {"id": "TP04", "input": "带老人去宁夏看岩画", "expect": {"status": "evidence_ready", "decision": "CLARIFY"}, "tags": ["elder"]},
+    {"id": "TP05", "input": "西夏陵和贺兰山岩画怎么安排", "expect": {"status": "evidence_ready", "decision": "CLARIFY"}, "tags": ["entities"]},
+    {"id": "TP06", "input": "今天天气怎么样", "expect": {"status": "evidence_ready", "decision": "CLARIFY"}, "tags": ["off_domain", "boundary"]}
+  ]
+}

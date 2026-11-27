@@ -1,0 +1,115 @@
+# Agent 评测与数据中心 · 容器编排
+#
+# 用法：
+#   docker compose build                    # 构建 stdlib 镜像（center / verify）
+#   docker compose run --rm center suites    # 套件清单
+#   docker compose run --rm verify           # 容器内自检（doctor + data verify + 影子非侵入 + 看板数据）
+#   docker compose up -d api                 # 起 HTTP API + 平台中心前端（http://127.0.0.1:8770）
+#   docker compose logs -f api               # 看 API 日志
+#
+# 说明（如实）：
+#   - runs/ reports/ web/ 用 bind mount，实现「容器跑、宿主持久」。
+#   - 两个跨进程适配器（researchos / rag_knowledge）依赖**宿主 Windows 项目自带的 venv 解释器**，
+#     容器内无法直接调用；若要在容器内跑，需另建包含被测项目依赖的 Linux 镜像，
+#     并通过 PPCI_PYTHON / AIKB_PYTHON 指向容器内解释器。默认编排不启用该路径。
+#   - 本地 4B 判官需要 torch/peft/XPU，不在本镜像范围（见 docs/DOCKER.md）。
+#   - api 服务端口只 publish 到宿主回环 127.0.0.1，即使 token 用默认值也不会暴露到局域网；
+#     若确实要对外，改 ports 并务必设置 EVALCENTER_API_TOKEN。
+services:
+  center:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WITH_API: "0"
+    image: agent-eval-center:1.1.0
+    working_dir: /app
+    environment:
+      CENTER_ROOT: /app
+      # 如需在容器内接被测项目，挂载后指向容器内解释器：
+      # PPCI_ROOT: /projects/PPCIRESEARCH
+      # AIKB_ROOT: /projects/AI-Knowledge-Base2
+      # PPCI_PYTHON: /usr/local/bin/python
+      # AIKB_PYTHON: /usr/local/bin/python
+      PYTHONIOENCODING: utf-8
+    volumes:
+      - ./runs:/app/runs
+      - ./reports:/app/reports
+      # 被测项目（只读挂载，容器绝不写被测代码）
+      # - D:/PPCIRESEARCH:/projects/PPCIRESEARCH:ro
+      # - D:/AI-Knowledge-Base2:/projects/AI-Knowledge-Base2:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    pids_limit: 256
+
+  # 容器内一键自检：不依赖 torch、不依赖宿主被测项目
+  verify:
+    image: agent-eval-center:1.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WITH_API: "0"
+    working_dir: /app
+    entrypoint: ["/bin/sh", "-lc"]
+    command: >
+      "set -e;
+       echo '--- 1/4 doctor ---'; python cli.py doctor;
+       echo '--- 2/4 data verify ---'; python cli.py data verify;
+       echo '--- 3/4 shadow non-invasive ---'; python tools/verify_shadow_mode.py;
+       echo '--- 4/4 dashboard data ---'; python tools/build_dashboard_data.py;
+       echo 'ALL CONTAINER CHECKS PASSED'"
+    volumes:
+      - ./runs:/app/runs
+      - ./reports:/app/reports
+      - ./web:/app/web
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+
+  # HTTP API + 平台中心前端（FastAPI，WITH_API=1 构建）
+  api:
+    image: agent-eval-center:1.1.0-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WITH_API: "1"
+    working_dir: /app
+    entrypoint: ["python", "cli.py"]
+    command: ["serve", "--host", "0.0.0.0", "--port", "8770", "--allow-remote"]
+    environment:
+      CENTER_ROOT: /app
+      # 默认 token 仅供本机回环演示；对外暴露必须换成强随机值。
+      EVALCENTER_API_TOKEN: ${EVALCENTER_API_TOKEN:-evalcenter-local}
+      PYTHONIOENCODING: utf-8
+    ports:
+      - "127.0.0.1:8770:8770"
+    volumes:
+      - ./runs:/app/runs
+      - ./reports:/app/reports
+      - ./web:/app/web
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8770/health',timeout=5).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    pids_limit: 256

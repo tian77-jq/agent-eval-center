@@ -1,0 +1,98 @@
+{
+  "repo": "agent-eval-center",
+  "packaged_at": "2026-11-27T13:49:22+08:00",
+  "sources": [
+    {
+      "src": "D:/Agent评测与数据中心\\core",
+      "as": "core",
+      "files": 10,
+      "mb": 0.09
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\judges",
+      "as": "judges",
+      "files": 6,
+      "mb": 0.04
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\rules",
+      "as": "rules",
+      "files": 2,
+      "mb": 0.01
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\tools",
+      "as": "tools",
+      "files": 36,
+      "mb": 0.31
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\adapters",
+      "as": "adapters",
+      "files": 14,
+      "mb": 0.06
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\suites",
+      "as": "suites",
+      "files": 14,
+      "mb": 0.22
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\api",
+      "as": "api",
+      "files": 3,
+      "mb": 0.02
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\web",
+      "as": "web",
+      "files": 2,
+      "mb": 0.05
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\docs",
+      "as": "docs",
+      "files": 14,
+      "mb": 0.14
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\cli.py",
+      "as": ".",
+      "files": 1,
+      "mb": 0.03
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\Dockerfile",
+      "as": ".",
+      "files": 1,
+      "mb": 0.0
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\docker-compose.yml",
+      "as": ".",
+      "files": 1,
+      "mb": 0.0
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\requirements-api.txt",
+      "as": ".",
+      "files": 1,
+      "mb": 0.0
+    },
+    {
+      "src": "D:/Agent评测与数据中心\\.dockerignore",
+      "as": ".",
+      "files": 1,
+      "mb": 0.0
+    }
+  ],
+  "files": 106,
+  "mb": 1.0,
+  "note": "评测中心：统一契约 + 套件 + 适配器 + 归档产物",
+  "secret_scan": {
+    "high": 0,
+    "low": 0
+  },
+  "policy": "白名单复制；排除 .env/密钥/DB/权重/媒体；复制后做敏感扫描，高危命中即中止。"
+}

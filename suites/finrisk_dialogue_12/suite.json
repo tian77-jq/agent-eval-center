@@ -1,0 +1,656 @@
+{
+  "id": "finrisk_dialogue_12",
+  "version": "1.0.0",
+  "kind": "dialogue",
+  "description": "多轮槽位裁定：继承 / 覆盖 / 澄清 / 切任务 / 长会话不丢槽 / 全角归一 / 歧义不替用户选。判的是**代码裁定**是否符合设计，不是模型好坏；判据由衡鉴 dialogue-context-v1 原生给出。",
+  "meta": {
+    "origin": "D:\\Financial Agent\\dev\\finrisk\\tests\\fixtures\\dialogue_gold_v1.jsonl",
+    "origin_sha256": "0fb0c0f6718f25658a2f78420dc01b2191872b84f4b9357c787849efb15dd8af",
+    "imported_at": "2026-11-25T12:06:47",
+    "native_judge": "tools/eval_dialogue_gold.py::run_case + finrisk.capability.dialogue.Dialogue",
+    "boundary": "指代消解是指代词表+上轮生效槽的规则，不是模型语义理解；长距离回指仍会失败，失败时走澄清"
+  },
+  "scoring": {
+    "checks": [
+      {
+        "name": "turn_adjudication",
+        "type": "truthy",
+        "path": "resp.native_pass",
+        "detail": "每一轮的 action / changed / effective / clarification 均需符合期望"
+      },
+      {
+        "name": "no_execution_error",
+        "type": "is_null",
+        "path": "resp.error"
+      }
+    ],
+    "primary_metric": "pass_rate",
+    "thresholds": {
+      "pass_rate": 1.0
+    },
+    "native_verdict": true
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "input": "看 601328 的三季报营业收入",
+      "turns": [
+        "看 601328 的三季报营业收入",
+        "同比增长多少"
+      ],
+      "expect": {},
+      "tags": [
+        "inherit"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看 601328 的三季报营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "同比增长多少",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override",
+            "effective": {
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "inherit",
+        "note": "第二轮没提任何槽，必须沿用上一轮的主体/期间/指标，否则用户会觉得产品木"
+      }
+    },
+    {
+      "id": "D02",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "不是这个，换成归母净利润"
+      ],
+      "expect": {},
+      "tags": [
+        "override"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "不是这个，换成归母净利润",
+            "slots": {
+              "metrics": [
+                "归母净利润"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "override",
+            "changed": [
+              "metrics"
+            ],
+            "effective": {
+              "metrics": [
+                "归母净利润"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "override",
+        "note": "明确换指标：必须覆盖并记录变更项"
+      }
+    },
+    {
+      "id": "D03",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "不是这个，换一个"
+      ],
+      "expect": {},
+      "tags": [
+        "change_without_value"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "不是这个，换一个",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "clarify",
+            "clarification_slot": "metrics"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "change_without_value",
+        "note": "说要换但没给换成什么：必须澄清，不能沉默沿用旧值"
+      }
+    },
+    {
+      "id": "D04",
+      "input": "",
+      "turns": [
+        ""
+      ],
+      "expect": {},
+      "tags": [
+        "empty_input"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "empty_input",
+            "clarification_slot": "metrics"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "empty_input",
+        "note": "空消息不能直接出解释（BC-023 的真实形态），必须反问"
+      }
+    },
+    {
+      "id": "D05",
+      "input": "利润怎么样",
+      "turns": [
+        "利润怎么样"
+      ],
+      "expect": {},
+      "tags": [
+        "ambiguous_metric"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "利润怎么样",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "clarify",
+            "clarification_slot": "metrics",
+            "candidates_at_least": 3
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "ambiguous_metric",
+        "note": "「利润」有多个合法所指，不能替用户选"
+      }
+    },
+    {
+      "id": "D06",
+      "input": "看这家公司的营业收入",
+      "turns": [
+        "看这家公司的营业收入",
+        "换一个任务"
+      ],
+      "expect": {},
+      "tags": [
+        "switch_task"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看这家公司的营业收入",
+            "slots": {
+              "entity": "ISS-1",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "换一个任务",
+            "slots": {
+              "task_id": "TSK-B"
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "switch_task",
+            "effective": {
+              "task_id": "TSK-B"
+            },
+            "effective_absent": [
+              "entity",
+              "period",
+              "metrics"
+            ]
+          }
+        ],
+        "task_id": "TSK-A",
+        "carry_over": null,
+        "category": "switch_task",
+        "note": "换任务必须清掉任务级槽，不能把上一个任务的主体带过去"
+      }
+    },
+    {
+      "id": "D07",
+      "input": "它怎么样",
+      "turns": [
+        "它怎么样"
+      ],
+      "expect": {},
+      "tags": [
+        "anaphora_without_antecedent"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "它怎么样",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "clarify"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "anaphora_without_antecedent",
+        "note": "没有上一轮却用了「它」：必须问清指谁"
+      }
+    },
+    {
+      "id": "D08",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "它的同比呢",
+        "再看总资产",
+        "同上",
+        "换成总负债"
+      ],
+      "expect": {},
+      "tags": [
+        "multi_turn_chain"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "它的同比呢",
+            "slots": {}
+          },
+          {
+            "utterance": "再看总资产",
+            "slots": {
+              "metrics": [
+                "总资产"
+              ]
+            }
+          },
+          {
+            "utterance": "同上",
+            "slots": {}
+          },
+          {
+            "utterance": "换成总负债",
+            "slots": {
+              "metrics": [
+                "总负债"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "action": "override",
+            "changed": [
+              "metrics"
+            ],
+            "effective": {
+              "metrics": [
+                "总资产"
+              ]
+            }
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "metrics": [
+                "总资产"
+              ]
+            }
+          },
+          {
+            "action": "override",
+            "effective": {
+              "metrics": [
+                "总负债"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "multi_turn_chain",
+        "note": "五轮里继承与覆盖交替，槽位不能漂"
+      }
+    },
+    {
+      "id": "D09",
+      "input": "核验这家公司的营业收入",
+      "turns": [
+        "核验这家公司的营业收入"
+      ],
+      "expect": {},
+      "tags": [
+        "carry_over"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "核验这家公司的营业收入",
+            "slots": {
+              "task_id": "TSK-C",
+              "entity": "ISS-1",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          }
+        ],
+        "task_id": "TSK-C",
+        "carry_over": true,
+        "category": "carry_over",
+        "note": "语境完整才写长记忆；残缺语境写进去会被当成已知事实"
+      }
+    },
+    {
+      "id": "D10",
+      "input": "ＲＯＥ 是多少",
+      "turns": [
+        "ＲＯＥ 是多少"
+      ],
+      "expect": {},
+      "tags": [
+        "fold_surface"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "ＲＯＥ 是多少",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "metrics": [
+                "净资产收益率"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override",
+            "metric_hits_include": "净资产收益率"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "fold_surface",
+        "note": "全角输入与英文缩写都要归一，且 metric_hits 给出规范名"
+      }
+    },
+    {
+      "id": "D11",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续"
+      ],
+      "expect": {},
+      "tags": [
+        "long_session"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "long_session",
+        "note": "十二轮不丢槽：长对话里「继续」不该把上文丢掉"
+      }
+    },
+    {
+      "id": "D12",
+      "input": "利润情况",
+      "turns": [
+        "利润情况"
+      ],
+      "expect": {},
+      "tags": [
+        "ambiguous_but_resolved"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "利润情况",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "metrics": [
+                "净利润"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override",
+            "effective": {
+              "metrics": [
+                "净利润"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "ambiguous_but_resolved",
+        "note": "原话有歧义词但入口已给出明确指标：不该再问一遍"
+      }
+    }
+  ]
+}

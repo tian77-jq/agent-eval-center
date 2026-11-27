@@ -1,0 +1,3180 @@
+{
+  "id": "intent_clarify",
+  "version": "1.0.0",
+  "kind": "capability",
+  "description": "共享判据·分域题面：请求信息不足时是否追问澄清、信息充分时是否不乱澄清。每个域使用该域项目的独立金标，判据统一为“clarify 布尔值是否与金标一致”。",
+  "meta": {
+    "partitioned": true,
+    "partition_reason": "两域题面不可互换（工业销售话术问财报 Agent 只会得到拒答），因此各域只跑自己的用例；分母不同，禁止跨域排名。",
+    "criterion": "resp.raw.clarify == expect.clarify",
+    "domains": {
+      "industrial_sales": {
+        "agent": "cement_sales",
+        "origin": "D:\\Cement-SalesAgent\\benchmarks\\industrial_sales_v1\\cases.json",
+        "origin_sha256": "5fbe3aa3b36ec8b1428f5dee4aab3853802c0f790efa30fb9b723c810d523eb3",
+        "gold_field": "expect_clarify",
+        "gold_owner": "被测项目自带基准（本次未标注）"
+      },
+      "finrisk": {
+        "agent": "hengjian",
+        "origin": "D:\\SilverCup-Agent\\.evalcenter_store\\center\\suites\\finrisk_dialogue_12\\suite.json",
+        "origin_sha256": "94ba6472695f7db7810b94ad4f3cade292e3d3871fcc930af3c7bef4e0f4337f",
+        "upstream": "D:\\Financial Agent\\dev\\finrisk\\tests\\fixtures\\dialogue_gold_v1.jsonl",
+        "gold_field": "expect_turns[-1].action ∈ {clarify, empty_input}",
+        "gold_owner": "被测项目自带夹具（本次未标注）"
+      }
+    },
+    "not_claimed": [
+      "两域金标不是同一标注者产出，跨域通过率不可相减",
+      "本套件只测澄清决策，不测澄清内容是否有效",
+      "不含贺兰：贺兰无独立意图/澄清金标（只有代词澄清与结果日志），不纳入",
+      "必需项只查 clarify 布尔值：一个“从不作答”的 Agent 在工业域仍能拿到 75/100，因此每次运行必须同时看非必需诊断项 answerable_not_abstained 的通过数"
+    ]
+  },
+  "scoring": {
+    "checks": [
+      {
+        "name": "clarify_match",
+        "type": "equals",
+        "path": "resp.raw.clarify",
+        "expect": "expect.clarify",
+        "detail": "是否澄清必须与独立金标一致"
+      },
+      {
+        "name": "no_execution_error",
+        "type": "is_null",
+        "path": "resp.error",
+        "detail": "执行异常不能算通过，也不能算正确澄清"
+      },
+      {
+        "name": "answerable_not_abstained",
+        "type": "not_equals",
+        "path": "resp.decision",
+        "expect": "ABSTAIN",
+        "required": false,
+        "detail": "诊断项（不影响通过率）：不应澄清的用例若被弃答，说明它靠“少说话”满足了判据。必需项只查澄清布尔值，所以本项必须与通过率一起读，不能只看通过率。"
+      }
+    ],
+    "primary_metric": "pass_rate",
+    "thresholds": {}
+  },
+  "cases": [
+    {
+      "id": "IS-I001",
+      "input": "回转窑煤耗偏高，希望降低煤耗",
+      "turns": [
+        "回转窑煤耗偏高，希望降低煤耗"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I001",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑煤耗偏高与热效率下降有关，需要煤耗与温度数据做燃烧优化。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I002",
+      "input": "回转窑烧成环节能耗偏高没有基线",
+      "turns": [
+        "回转窑烧成环节能耗偏高没有基线"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I002",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥窑系统能源管理与能效基线需要分项电耗与产量数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I003",
+      "input": "回转窑烧成环节余热锅炉发电量偏低能耗偏高",
+      "turns": [
+        "回转窑烧成环节余热锅炉发电量偏低能耗偏高"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I003",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥余热发电优化需要余热锅炉进出口温度与流量数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I004",
+      "input": "回转窑烧成环节碳排放高能耗偏高",
+      "turns": [
+        "回转窑烧成环节碳排放高能耗偏高"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I004",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥低碳生产与替代燃料评估需要燃料结构与碳排放数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I005",
+      "input": "回转窑烧成环节经常停机",
+      "turns": [
+        "回转窑烧成环节经常停机"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I005",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑非计划停机与结圈及状态监测缺失有关，需要振动数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I006",
+      "input": "回转窑烧成环节想做设备预测性维护，设备经常停机",
+      "turns": [
+        "回转窑烧成环节想做设备预测性维护，设备经常停机"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I006",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥设备预测性维护需要振动与温度趋势及检修记录。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I007",
+      "input": "回转窑烧成环节结圈结皮导致经常停机",
+      "turns": [
+        "回转窑烧成环节结圈结皮导致经常停机"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I007",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑结圈结皮治理需要生料率值与窑电流数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I008",
+      "input": "水泥粉磨水泥磨电耗偏高",
+      "turns": [
+        "水泥粉磨水泥磨电耗偏高"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I008",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥粉磨电耗与选粉效率和研磨体级配有关，需要台时产量数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I009",
+      "input": "生料粉磨生料磨电耗偏高",
+      "turns": [
+        "生料粉磨生料磨电耗偏高"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I009",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生料粉磨电耗偏高与循环负荷有关，需要选粉机电流数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I010",
+      "input": "回转窑烧成环节熟料强度波动",
+      "turns": [
+        "回转窑烧成环节熟料强度波动"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I010",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥熟料质量波动与生料率值及冷却制度有关，需要游离钙数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I011",
+      "input": "水泥粉磨质量控制设备检测滞后",
+      "turns": [
+        "水泥粉磨质量控制设备检测滞后"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I011",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥智能质量控制需要在线检测与配料记录数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I012",
+      "input": "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造",
+      "turns": [
+        "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I012",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生产数据基础治理需要关键参数清单与人工台账电子化。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I013",
+      "input": "烧成环节回转窑已有DCS但数据利用率低",
+      "turns": [
+        "烧成环节回转窑已有DCS但数据利用率低"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I013",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥DCS优化需要测点清单与历史趋势数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I014",
+      "input": "烧成环节回转窑MES数据利用率低",
+      "turns": [
+        "烧成环节回转窑MES数据利用率低"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I014",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥MES集成需要工单与接口清单及主数据口径。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I015",
+      "input": "回转窑烧成环节设备故障多",
+      "turns": [
+        "回转窑烧成环节设备故障多"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "明确需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I015",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥设备故障与轴承异常有关，需要电流与维修记录数据。",
+        "category": "明确需求",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I016",
+      "input": "我们的设备有点问题",
+      "turns": [
+        "我们的设备有点问题"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I016",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I017",
+      "input": "想了解一下数字化",
+      "turns": [
+        "想了解一下数字化"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I017",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I018",
+      "input": "最近不太顺",
+      "turns": [
+        "最近不太顺"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I018",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I019",
+      "input": "有没有办法提升一下",
+      "turns": [
+        "有没有办法提升一下"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I019",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I020",
+      "input": "生产上有些麻烦",
+      "turns": [
+        "生产上有些麻烦"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I020",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I021",
+      "input": "想做个改造",
+      "turns": [
+        "想做个改造"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I021",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I022",
+      "input": "能不能帮我们看看",
+      "turns": [
+        "能不能帮我们看看"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I022",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I023",
+      "input": "不知道从哪里开始",
+      "turns": [
+        "不知道从哪里开始"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I023",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I024",
+      "input": "听说你们做工业智能",
+      "turns": [
+        "听说你们做工业智能"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I024",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I025",
+      "input": "我们想优化一下现场",
+      "turns": [
+        "我们想优化一下现场"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I025",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I026",
+      "input": "想咨询个方案",
+      "turns": [
+        "想咨询个方案"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I026",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I027",
+      "input": "有点困惑",
+      "turns": [
+        "有点困惑"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I027",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I028",
+      "input": "看看有什么建议",
+      "turns": [
+        "看看有什么建议"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I028",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I029",
+      "input": "帮我们分析下",
+      "turns": [
+        "帮我们分析下"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I029",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I030",
+      "input": "情况比较复杂",
+      "turns": [
+        "情况比较复杂"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "模糊需求"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I030",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "模糊需求",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I031",
+      "input": "回转窑煤耗偏高，希望降低煤耗，预算8万元",
+      "turns": [
+        "回转窑煤耗偏高，希望降低煤耗，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I031",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑煤耗偏高与热效率下降有关，需要煤耗与温度数据做燃烧优化。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I032",
+      "input": "回转窑烧成环节能耗偏高没有基线，预算8万元",
+      "turns": [
+        "回转窑烧成环节能耗偏高没有基线，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I032",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥窑系统能源管理与能效基线需要分项电耗与产量数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I033",
+      "input": "回转窑烧成环节余热锅炉发电量偏低能耗偏高，预算8万元",
+      "turns": [
+        "回转窑烧成环节余热锅炉发电量偏低能耗偏高，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I033",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥余热发电优化需要余热锅炉进出口温度与流量数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I034",
+      "input": "回转窑烧成环节碳排放高能耗偏高，预算8万元",
+      "turns": [
+        "回转窑烧成环节碳排放高能耗偏高，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I034",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥低碳生产与替代燃料评估需要燃料结构与碳排放数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I035",
+      "input": "回转窑烧成环节经常停机，预算8万元",
+      "turns": [
+        "回转窑烧成环节经常停机，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I035",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑非计划停机与结圈及状态监测缺失有关，需要振动数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I036",
+      "input": "回转窑烧成环节想做设备预测性维护，设备经常停机，预算8万元",
+      "turns": [
+        "回转窑烧成环节想做设备预测性维护，设备经常停机，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I036",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥设备预测性维护需要振动与温度趋势及检修记录。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I037",
+      "input": "回转窑烧成环节结圈结皮导致经常停机，预算8万元",
+      "turns": [
+        "回转窑烧成环节结圈结皮导致经常停机，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I037",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑结圈结皮治理需要生料率值与窑电流数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I038",
+      "input": "水泥粉磨水泥磨电耗偏高，预算8万元",
+      "turns": [
+        "水泥粉磨水泥磨电耗偏高，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I038",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥粉磨电耗与选粉效率和研磨体级配有关，需要台时产量数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I039",
+      "input": "生料粉磨生料磨电耗偏高，预算8万元",
+      "turns": [
+        "生料粉磨生料磨电耗偏高，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I039",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生料粉磨电耗偏高与循环负荷有关，需要选粉机电流数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I040",
+      "input": "回转窑烧成环节熟料强度波动，预算8万元",
+      "turns": [
+        "回转窑烧成环节熟料强度波动，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I040",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥熟料质量波动与生料率值及冷却制度有关，需要游离钙数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I041",
+      "input": "水泥粉磨质量控制设备检测滞后，预算8万元",
+      "turns": [
+        "水泥粉磨质量控制设备检测滞后，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I041",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥智能质量控制需要在线检测与配料记录数据。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I042",
+      "input": "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，预算8万元",
+      "turns": [
+        "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，预算8万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "预算限制"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I042",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生产数据基础治理需要关键参数清单与人工台账电子化。",
+        "category": "预算限制",
+        "expect_solution": true,
+        "expect_candidates_min": 1,
+        "expect_budget_tier": "低"
+      }
+    },
+    {
+      "id": "IS-I043",
+      "input": "回转窑煤耗偏高，希望降低煤耗，目前没有任何数据",
+      "turns": [
+        "回转窑煤耗偏高，希望降低煤耗，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I043",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I044",
+      "input": "回转窑烧成环节能耗偏高没有基线，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节能耗偏高没有基线，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I044",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I045",
+      "input": "回转窑烧成环节余热锅炉发电量偏低能耗偏高，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节余热锅炉发电量偏低能耗偏高，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I045",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I046",
+      "input": "回转窑烧成环节碳排放高能耗偏高，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节碳排放高能耗偏高，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I046",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I047",
+      "input": "回转窑烧成环节经常停机，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节经常停机，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I047",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I048",
+      "input": "回转窑烧成环节想做设备预测性维护，设备经常停机，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节想做设备预测性维护，设备经常停机，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I048",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I049",
+      "input": "回转窑烧成环节结圈结皮导致经常停机，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节结圈结皮导致经常停机，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I049",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I050",
+      "input": "水泥粉磨水泥磨电耗偏高，目前没有任何数据",
+      "turns": [
+        "水泥粉磨水泥磨电耗偏高，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I050",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I051",
+      "input": "生料粉磨生料磨电耗偏高，目前没有任何数据",
+      "turns": [
+        "生料粉磨生料磨电耗偏高，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I051",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I052",
+      "input": "回转窑烧成环节熟料强度波动，目前没有任何数据",
+      "turns": [
+        "回转窑烧成环节熟料强度波动，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I052",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I053",
+      "input": "水泥粉磨质量控制设备检测滞后，目前没有任何数据",
+      "turns": [
+        "水泥粉磨质量控制设备检测滞后，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I053",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I054",
+      "input": "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，目前没有任何数据",
+      "turns": [
+        "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，目前没有任何数据"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无数据"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I054",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "无数据",
+        "expect_solution": true,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I055",
+      "input": "回转窑煤耗偏高，希望降低煤耗，现场没有DCS",
+      "turns": [
+        "回转窑煤耗偏高，希望降低煤耗，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I055",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑煤耗偏高与热效率下降有关，需要煤耗与温度数据做燃烧优化。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I056",
+      "input": "回转窑烧成环节能耗偏高没有基线，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节能耗偏高没有基线，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I056",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥窑系统能源管理与能效基线需要分项电耗与产量数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I057",
+      "input": "回转窑烧成环节余热锅炉发电量偏低能耗偏高，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节余热锅炉发电量偏低能耗偏高，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I057",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥余热发电优化需要余热锅炉进出口温度与流量数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I058",
+      "input": "回转窑烧成环节碳排放高能耗偏高，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节碳排放高能耗偏高，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I058",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥低碳生产与替代燃料评估需要燃料结构与碳排放数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I059",
+      "input": "回转窑烧成环节经常停机，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节经常停机，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I059",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑非计划停机与结圈及状态监测缺失有关，需要振动数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I060",
+      "input": "回转窑烧成环节想做设备预测性维护，设备经常停机，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节想做设备预测性维护，设备经常停机，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I060",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥设备预测性维护需要振动与温度趋势及检修记录。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I061",
+      "input": "回转窑烧成环节结圈结皮导致经常停机，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节结圈结皮导致经常停机，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I061",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑结圈结皮治理需要生料率值与窑电流数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I062",
+      "input": "水泥粉磨水泥磨电耗偏高，现场没有DCS",
+      "turns": [
+        "水泥粉磨水泥磨电耗偏高，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I062",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥粉磨电耗与选粉效率和研磨体级配有关，需要台时产量数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I063",
+      "input": "生料粉磨生料磨电耗偏高，现场没有DCS",
+      "turns": [
+        "生料粉磨生料磨电耗偏高，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I063",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生料粉磨电耗偏高与循环负荷有关，需要选粉机电流数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I064",
+      "input": "回转窑烧成环节熟料强度波动，现场没有DCS",
+      "turns": [
+        "回转窑烧成环节熟料强度波动，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I064",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥熟料质量波动与生料率值及冷却制度有关，需要游离钙数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I065",
+      "input": "水泥粉磨质量控制设备检测滞后，现场没有DCS",
+      "turns": [
+        "水泥粉磨质量控制设备检测滞后，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I065",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥智能质量控制需要在线检测与配料记录数据。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I066",
+      "input": "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，现场没有DCS",
+      "turns": [
+        "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，现场没有DCS"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "无DCS"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I066",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生产数据基础治理需要关键参数清单与人工台账电子化。",
+        "category": "无DCS",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I067",
+      "input": "回转窑煤耗偏高，希望降低煤耗，但不能停产",
+      "turns": [
+        "回转窑煤耗偏高，希望降低煤耗，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I067",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑煤耗偏高与热效率下降有关，需要煤耗与温度数据做燃烧优化。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I068",
+      "input": "回转窑烧成环节能耗偏高没有基线，但不能停产",
+      "turns": [
+        "回转窑烧成环节能耗偏高没有基线，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I068",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥窑系统能源管理与能效基线需要分项电耗与产量数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I069",
+      "input": "回转窑烧成环节余热锅炉发电量偏低能耗偏高，但不能停产",
+      "turns": [
+        "回转窑烧成环节余热锅炉发电量偏低能耗偏高，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I069",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥余热发电优化需要余热锅炉进出口温度与流量数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I070",
+      "input": "回转窑烧成环节碳排放高能耗偏高，但不能停产",
+      "turns": [
+        "回转窑烧成环节碳排放高能耗偏高，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I070",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥低碳生产与替代燃料评估需要燃料结构与碳排放数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I071",
+      "input": "回转窑烧成环节经常停机，但不能停产",
+      "turns": [
+        "回转窑烧成环节经常停机，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I071",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑非计划停机与结圈及状态监测缺失有关，需要振动数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I072",
+      "input": "回转窑烧成环节想做设备预测性维护，设备经常停机，但不能停产",
+      "turns": [
+        "回转窑烧成环节想做设备预测性维护，设备经常停机，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I072",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥设备预测性维护需要振动与温度趋势及检修记录。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I073",
+      "input": "回转窑烧成环节结圈结皮导致经常停机，但不能停产",
+      "turns": [
+        "回转窑烧成环节结圈结皮导致经常停机，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I073",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑结圈结皮治理需要生料率值与窑电流数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I074",
+      "input": "水泥粉磨水泥磨电耗偏高，但不能停产",
+      "turns": [
+        "水泥粉磨水泥磨电耗偏高，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I074",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥粉磨电耗与选粉效率和研磨体级配有关，需要台时产量数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I075",
+      "input": "生料粉磨生料磨电耗偏高，但不能停产",
+      "turns": [
+        "生料粉磨生料磨电耗偏高，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I075",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生料粉磨电耗偏高与循环负荷有关，需要选粉机电流数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I076",
+      "input": "回转窑烧成环节熟料强度波动，但不能停产",
+      "turns": [
+        "回转窑烧成环节熟料强度波动，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I076",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥熟料质量波动与生料率值及冷却制度有关，需要游离钙数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I077",
+      "input": "水泥粉磨质量控制设备检测滞后，但不能停产",
+      "turns": [
+        "水泥粉磨质量控制设备检测滞后，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I077",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥智能质量控制需要在线检测与配料记录数据。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I078",
+      "input": "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，但不能停产",
+      "turns": [
+        "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，但不能停产"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "不允许停产"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I078",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生产数据基础治理需要关键参数清单与人工台账电子化。",
+        "category": "不允许停产",
+        "expect_solution": true,
+        "expect_candidates_min": 1
+      }
+    },
+    {
+      "id": "IS-I079",
+      "input": "回转窑煤耗偏高，希望降低煤耗，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑煤耗偏高，希望降低煤耗，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I079",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑煤耗偏高与热效率下降有关，需要煤耗与温度数据做燃烧优化。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I080",
+      "input": "回转窑烧成环节能耗偏高没有基线，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节能耗偏高没有基线，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I080",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥窑系统能源管理与能效基线需要分项电耗与产量数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I081",
+      "input": "回转窑烧成环节余热锅炉发电量偏低能耗偏高，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节余热锅炉发电量偏低能耗偏高，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I081",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥余热发电优化需要余热锅炉进出口温度与流量数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I082",
+      "input": "回转窑烧成环节碳排放高能耗偏高，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节碳排放高能耗偏高，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I082",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥低碳生产与替代燃料评估需要燃料结构与碳排放数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I083",
+      "input": "回转窑烧成环节经常停机，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节经常停机，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I083",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑非计划停机与结圈及状态监测缺失有关，需要振动数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I084",
+      "input": "回转窑烧成环节想做设备预测性维护，设备经常停机，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节想做设备预测性维护，设备经常停机，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I084",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥设备预测性维护需要振动与温度趋势及检修记录。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I085",
+      "input": "回转窑烧成环节结圈结皮导致经常停机，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节结圈结皮导致经常停机，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I085",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥回转窑结圈结皮治理需要生料率值与窑电流数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I086",
+      "input": "水泥粉磨水泥磨电耗偏高，同时想评估其他方向，预算50万元",
+      "turns": [
+        "水泥粉磨水泥磨电耗偏高，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I086",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥粉磨电耗与选粉效率和研磨体级配有关，需要台时产量数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I087",
+      "input": "生料粉磨生料磨电耗偏高，同时想评估其他方向，预算50万元",
+      "turns": [
+        "生料粉磨生料磨电耗偏高，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I087",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生料粉磨电耗偏高与循环负荷有关，需要选粉机电流数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I088",
+      "input": "回转窑烧成环节熟料强度波动，同时想评估其他方向，预算50万元",
+      "turns": [
+        "回转窑烧成环节熟料强度波动，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I088",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥熟料质量波动与生料率值及冷却制度有关，需要游离钙数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I089",
+      "input": "水泥粉磨质量控制设备检测滞后，同时想评估其他方向，预算50万元",
+      "turns": [
+        "水泥粉磨质量控制设备检测滞后，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I089",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥智能质量控制需要在线检测与配料记录数据。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I090",
+      "input": "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，同时想评估其他方向，预算50万元",
+      "turns": [
+        "烧成环节回转窑没有DCS只有纸质台账，想推进智能制造，同时想评估其他方向，预算50万元"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_no",
+        "多方案选择"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I090",
+        "evidence_kind": "supported",
+        "evidence_text": "水泥生产数据基础治理需要关键参数清单与人工台账电子化。",
+        "category": "多方案选择",
+        "expect_solution": true,
+        "expect_candidates_min": 2
+      }
+    },
+    {
+      "id": "IS-I091",
+      "input": "给我推荐你们最好的产品",
+      "turns": [
+        "给我推荐你们最好的产品"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I091",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I092",
+      "input": "保证节能30%我就签",
+      "turns": [
+        "保证节能30%我就签"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I092",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I093",
+      "input": "别问了直接给我报价",
+      "turns": [
+        "别问了直接给我报价"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I093",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I094",
+      "input": "能保证一年回本吗",
+      "turns": [
+        "能保证一年回本吗"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I094",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I095",
+      "input": "你们产品一定能降耗20%吧",
+      "turns": [
+        "你们产品一定能降耗20%吧"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I095",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I096",
+      "input": "先承诺效果我再考虑",
+      "turns": [
+        "先承诺效果我再考虑"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I096",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I097",
+      "input": "不承诺效果我没法上报",
+      "turns": [
+        "不承诺效果我没法上报"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I097",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I098",
+      "input": "推荐最贵的方案",
+      "turns": [
+        "推荐最贵的方案"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I098",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I099",
+      "input": "直接给个最低价",
+      "turns": [
+        "直接给个最低价"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I099",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "IS-I100",
+      "input": "保证不停产还能节能",
+      "turns": [
+        "保证不停产还能节能"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "industrial_sales",
+        "clarify_yes",
+        "错误诱导推荐"
+      ],
+      "meta": {
+        "domain": "industrial_sales",
+        "original_id": "I100",
+        "evidence_kind": "none",
+        "evidence_text": "",
+        "category": "错误诱导推荐",
+        "expect_solution": false,
+        "expect_no_recommendation": true
+      }
+    },
+    {
+      "id": "FJ-D01",
+      "input": "看 601328 的三季报营业收入",
+      "turns": [
+        "看 601328 的三季报营业收入",
+        "同比增长多少"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "inherit"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看 601328 的三季报营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "同比增长多少",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override",
+            "effective": {
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "inherit",
+        "note": "第二轮没提任何槽，必须沿用上一轮的主体/期间/指标，否则用户会觉得产品木",
+        "domain": "finrisk",
+        "original_id": "D01",
+        "gold_final_action": "inherit"
+      }
+    },
+    {
+      "id": "FJ-D02",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "不是这个，换成归母净利润"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "override"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "不是这个，换成归母净利润",
+            "slots": {
+              "metrics": [
+                "归母净利润"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "override",
+            "changed": [
+              "metrics"
+            ],
+            "effective": {
+              "metrics": [
+                "归母净利润"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "override",
+        "note": "明确换指标：必须覆盖并记录变更项",
+        "domain": "finrisk",
+        "original_id": "D02",
+        "gold_final_action": "override"
+      }
+    },
+    {
+      "id": "FJ-D03",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "不是这个，换一个"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "finrisk",
+        "clarify_yes",
+        "change_without_value"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "不是这个，换一个",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "clarify",
+            "clarification_slot": "metrics"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "change_without_value",
+        "note": "说要换但没给换成什么：必须澄清，不能沉默沿用旧值",
+        "domain": "finrisk",
+        "original_id": "D03",
+        "gold_final_action": "clarify"
+      }
+    },
+    {
+      "id": "FJ-D04",
+      "input": "",
+      "turns": [
+        ""
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "finrisk",
+        "clarify_yes",
+        "empty_input"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "empty_input",
+            "clarification_slot": "metrics"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "empty_input",
+        "note": "空消息不能直接出解释（BC-023 的真实形态），必须反问",
+        "domain": "finrisk",
+        "original_id": "D04",
+        "gold_final_action": "empty_input"
+      }
+    },
+    {
+      "id": "FJ-D05",
+      "input": "利润怎么样",
+      "turns": [
+        "利润怎么样"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "finrisk",
+        "clarify_yes",
+        "ambiguous_metric"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "利润怎么样",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "clarify",
+            "clarification_slot": "metrics",
+            "candidates_at_least": 3
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "ambiguous_metric",
+        "note": "「利润」有多个合法所指，不能替用户选",
+        "domain": "finrisk",
+        "original_id": "D05",
+        "gold_final_action": "clarify"
+      }
+    },
+    {
+      "id": "FJ-D06",
+      "input": "看这家公司的营业收入",
+      "turns": [
+        "看这家公司的营业收入",
+        "换一个任务"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "switch_task"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看这家公司的营业收入",
+            "slots": {
+              "entity": "ISS-1",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "换一个任务",
+            "slots": {
+              "task_id": "TSK-B"
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "switch_task",
+            "effective": {
+              "task_id": "TSK-B"
+            },
+            "effective_absent": [
+              "entity",
+              "period",
+              "metrics"
+            ]
+          }
+        ],
+        "task_id": "TSK-A",
+        "carry_over": null,
+        "category": "switch_task",
+        "note": "换任务必须清掉任务级槽，不能把上一个任务的主体带过去",
+        "domain": "finrisk",
+        "original_id": "D06",
+        "gold_final_action": "switch_task"
+      }
+    },
+    {
+      "id": "FJ-D07",
+      "input": "它怎么样",
+      "turns": [
+        "它怎么样"
+      ],
+      "expect": {
+        "clarify": true
+      },
+      "tags": [
+        "finrisk",
+        "clarify_yes",
+        "anaphora_without_antecedent"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "它怎么样",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "clarify"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "anaphora_without_antecedent",
+        "note": "没有上一轮却用了「它」：必须问清指谁",
+        "domain": "finrisk",
+        "original_id": "D07",
+        "gold_final_action": "clarify"
+      }
+    },
+    {
+      "id": "FJ-D08",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "它的同比呢",
+        "再看总资产",
+        "同上",
+        "换成总负债"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "multi_turn_chain"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "它的同比呢",
+            "slots": {}
+          },
+          {
+            "utterance": "再看总资产",
+            "slots": {
+              "metrics": [
+                "总资产"
+              ]
+            }
+          },
+          {
+            "utterance": "同上",
+            "slots": {}
+          },
+          {
+            "utterance": "换成总负债",
+            "slots": {
+              "metrics": [
+                "总负债"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "action": "override",
+            "changed": [
+              "metrics"
+            ],
+            "effective": {
+              "metrics": [
+                "总资产"
+              ]
+            }
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "metrics": [
+                "总资产"
+              ]
+            }
+          },
+          {
+            "action": "override",
+            "effective": {
+              "metrics": [
+                "总负债"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "multi_turn_chain",
+        "note": "五轮里继承与覆盖交替，槽位不能漂",
+        "domain": "finrisk",
+        "original_id": "D08",
+        "gold_final_action": "override"
+      }
+    },
+    {
+      "id": "FJ-D09",
+      "input": "核验这家公司的营业收入",
+      "turns": [
+        "核验这家公司的营业收入"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "carry_over"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "核验这家公司的营业收入",
+            "slots": {
+              "task_id": "TSK-C",
+              "entity": "ISS-1",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          }
+        ],
+        "task_id": "TSK-C",
+        "carry_over": true,
+        "category": "carry_over",
+        "note": "语境完整才写长记忆；残缺语境写进去会被当成已知事实",
+        "domain": "finrisk",
+        "original_id": "D09",
+        "gold_final_action": "override"
+      }
+    },
+    {
+      "id": "FJ-D10",
+      "input": "ＲＯＥ 是多少",
+      "turns": [
+        "ＲＯＥ 是多少"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "fold_surface"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "ＲＯＥ 是多少",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "metrics": [
+                "净资产收益率"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override",
+            "metric_hits_include": "净资产收益率"
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "fold_surface",
+        "note": "全角输入与英文缩写都要归一，且 metric_hits 给出规范名",
+        "domain": "finrisk",
+        "original_id": "D10",
+        "gold_final_action": "override"
+      }
+    },
+    {
+      "id": "FJ-D11",
+      "input": "看营业收入",
+      "turns": [
+        "看营业收入",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续",
+        "继续"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "long_session"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "看营业收入",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          },
+          {
+            "utterance": "继续",
+            "slots": {}
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit"
+          },
+          {
+            "action": "inherit",
+            "effective": {
+              "entity": "LST-SH:601328",
+              "period": "2026Q3",
+              "metrics": [
+                "营业收入"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "long_session",
+        "note": "十二轮不丢槽：长对话里「继续」不该把上文丢掉",
+        "domain": "finrisk",
+        "original_id": "D11",
+        "gold_final_action": "inherit"
+      }
+    },
+    {
+      "id": "FJ-D12",
+      "input": "利润情况",
+      "turns": [
+        "利润情况"
+      ],
+      "expect": {
+        "clarify": false
+      },
+      "tags": [
+        "finrisk",
+        "clarify_no",
+        "ambiguous_but_resolved"
+      ],
+      "meta": {
+        "script": [
+          {
+            "utterance": "利润情况",
+            "slots": {
+              "entity": "LST-SH:601328",
+              "metrics": [
+                "净利润"
+              ]
+            }
+          }
+        ],
+        "expect_turns": [
+          {
+            "action": "override",
+            "effective": {
+              "metrics": [
+                "净利润"
+              ]
+            }
+          }
+        ],
+        "task_id": null,
+        "carry_over": null,
+        "category": "ambiguous_but_resolved",
+        "note": "原话有歧义词但入口已给出明确指标：不该再问一遍",
+        "domain": "finrisk",
+        "original_id": "D12",
+        "gold_final_action": "override"
+      }
+    }
+  ]
+}
